@@ -18,6 +18,243 @@ var activePin = null;
 var currentRegion = 'esp';
 var filterMode = 'all'; // 'all' | 'seats' | 'estatales' | 'actuales'
 
+// Partidos de broma / falsos (ocultos por defecto salvo que PartidosFalsos sea true)
+var JOKE_PARTY_IDS = ['capitan_per', 'pfc_cub'];
+var _partidosFalsos = false;
+
+function arePartidosFalsosEnabled() {
+  return _partidosFalsos;
+}
+
+function isJokeParty(party) {
+  if (!party) return false;
+  var pid = String(party.id || '').toLowerCase();
+  if (JOKE_PARTY_IDS.indexOf(pid) !== -1) return true;
+  if (party.PartidosFalsos === true || party.PartidosFalsos === 'true') return true;
+  if (party.es_broma === true || party.es_falso === true) return true;
+  return false;
+}
+
+function setPartidosFalsos(val) {
+  _partidosFalsos = Boolean(val && val !== 'false');
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('PartidosFalsos', _partidosFalsos ? 'true' : 'false');
+    }
+  } catch(e) {}
+  if (!_partidosFalsos && activePin && (activePin === 'capitan_per' || activePin === 'pfc_cub')) {
+    deselectAll();
+  }
+  console.log('%c[PartidosFalsos]%c ' + (_partidosFalsos ? 'ACTIVADOS (partidos de broma visibles)' : 'DESACTIVADOS (partidos de broma ocultos)'), 'color:#00B0F0;font-weight:bold;', 'color:#fff;');
+  if (typeof buildPins === 'function') {
+    buildPins();
+  }
+}
+
+// Initial check from localStorage
+try {
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('PartidosFalsos') === 'true') {
+    _partidosFalsos = true;
+  }
+} catch(e) {}
+
+function bindPartidosFalsosProperty(targetObj) {
+  if (!targetObj || typeof targetObj !== 'object') return;
+  try {
+    Object.defineProperty(targetObj, 'PartidosFalsos', {
+      configurable: true,
+      enumerable: true,
+      get: function() {
+        return _partidosFalsos;
+      },
+      set: function(val) {
+        setPartidosFalsos(val);
+      }
+    });
+  } catch(e) {}
+}
+
+if (typeof window !== 'undefined') {
+  bindPartidosFalsosProperty(window);
+}
+
+// ============================================================
+// ============================================================
+//  ELECCIONES 29-N (Previsión de escaños - España)
+// ============================================================
+var ELECCIONES_29N_DATA = {
+  coalicion_izquierdas: {
+    seats: 34,
+    range: '32–36',
+    votePct: '14.8%',
+    block: 'left_coalition',
+    blockName: 'Gran Coalición de Izquierdas',
+    trend: '+6',
+    highlight: 'Frente unitario de izquierdas (Sumar + Podemos + ERC + BNG + Bildu)',
+    breakdown: [
+      { id: 'sumar', name: 'Sumar', seats: 11, color: '#E4003A' },
+      { id: 'erc', name: 'ERC', seats: 8, color: '#FFCC00' },
+      { id: 'bildu', name: 'EH Bildu', seats: 7, color: '#AACC00' },
+      { id: 'podemos', name: 'Podemos', seats: 4, color: '#9B6ED4' },
+      { id: 'bng', name: 'BNG', seats: 3, color: '#00A8E8' },
+      { id: 'otros', name: 'Otros/Ind.', seats: 1, color: '#8b92a5' }
+    ]
+  },
+  pp: {
+    seats: 136,
+    range: '134–139',
+    votePct: '31.5%',
+    block: 'right',
+    blockName: 'Bloque Derecha',
+    trend: '+3',
+    highlight: 'Primera fuerza política (31.5% voto)'
+  },
+  psoe: {
+    seats: 105,
+    range: '102–108',
+    votePct: '26.6%',
+    block: 'left',
+    blockName: 'Bloque Izquierda',
+    trend: '-16',
+    highlight: 'Segunda fuerza política (26.6% voto)'
+  },
+  vox: {
+    seats: 64,
+    range: '62–66',
+    votePct: '18.2%',
+    block: 'right',
+    blockName: 'Bloque Derecha',
+    trend: '+31',
+    highlight: 'Fuerte crecimiento en sondeos (18.2% voto)'
+  },
+  sumar: {
+    seats: 11,
+    range: '10–12',
+    votePct: '6.5%',
+    block: 'left_coalition',
+    blockName: 'Coalición de Izquierdas',
+    trend: '+2 (en coalición)',
+    highlight: '11 escaños en la Coalición Unitaria de Izquierdas',
+    inCoalition: true
+  },
+  erc: {
+    seats: 8,
+    range: '7–8',
+    votePct: '2.2%',
+    block: 'left_coalition',
+    blockName: 'Coalición de Izquierdas',
+    trend: '+1 (en coalición)',
+    highlight: '8 escaños en la Coalición Unitaria de Izquierdas',
+    inCoalition: true
+  },
+  bildu: {
+    seats: 7,
+    range: '6–7',
+    votePct: '1.8%',
+    block: 'left_coalition',
+    blockName: 'Coalición de Izquierdas',
+    trend: '+1 (en coalición)',
+    highlight: '7 escaños en la Coalición Unitaria de Izquierdas',
+    inCoalition: true
+  },
+  junts: {
+    seats: 5,
+    range: '5–6',
+    votePct: '1.8%',
+    block: 'other',
+    blockName: 'Soberanista catalán',
+    trend: '-2',
+    highlight: 'Fuerza clave en mayorías (1.8% voto)'
+  },
+  pnv: {
+    seats: 4,
+    range: '4–5',
+    votePct: '1.2%',
+    block: 'other',
+    blockName: 'Nacionalista vasco',
+    trend: '-1',
+    highlight: 'Representación vasca (1.2% voto)'
+  },
+  podemos: {
+    seats: 4,
+    range: '3–5',
+    votePct: '3.4%',
+    block: 'left_coalition',
+    blockName: 'Coalición de Izquierdas',
+    trend: '+4 (en coalición)',
+    highlight: '4 escaños en la Coalición Unitaria de Izquierdas',
+    inCoalition: true
+  },
+  bng: {
+    seats: 3,
+    range: '2–3',
+    votePct: '0.9%',
+    block: 'left_coalition',
+    blockName: 'Coalición de Izquierdas',
+    trend: '+2 (en coalición)',
+    highlight: '3 escaños en la Coalición Unitaria de Izquierdas',
+    inCoalition: true
+  },
+  coalicion_canaria: {
+    seats: 1,
+    range: '1',
+    votePct: '0.4%',
+    block: 'other',
+    blockName: 'Regionalista canario',
+    trend: '=',
+    highlight: 'Representación canaria (0.4% voto)'
+  },
+  upn: {
+    seats: 1,
+    range: '1',
+    votePct: '0.3%',
+    block: 'right',
+    blockName: 'Bloque Derecha / Foral',
+    trend: '=',
+    highlight: 'Escaño por Navarra (0.3% voto)'
+  },
+  salf: {
+    seats: 0,
+    range: '0–1',
+    votePct: '2.0%',
+    block: 'other',
+    blockName: 'Derecha antisistema',
+    trend: '=',
+    highlight: 'Disputando entrada en grandes provincias'
+  },
+  democracia_21: {
+    seats: 0,
+    range: '0–1',
+    votePct: '1.8%',
+    block: 'center',
+    blockName: 'Centro reformista / D21',
+    trend: 'Nuevo',
+    highlight: 'Disputando restos en circunscripciones clave (1.8% voto)'
+  }
+};
+
+var ELECCIONES_29N_SEPARATE_DATA = {
+  pp: { seats: 137, range: '135–140', votePct: '31.7%', block: 'right', blockName: 'Bloque Derecha' },
+  psoe: { seats: 105, range: '102–108', votePct: '26.8%', block: 'left', blockName: 'Bloque Izquierda' },
+  vox: { seats: 66, range: '64–68', votePct: '18.6%', block: 'right', blockName: 'Bloque Derecha' },
+  sumar: { seats: 9, range: '8–10', votePct: '6.3%', block: 'left', blockName: 'Bloque Izquierda' },
+  erc: { seats: 8, range: '7–8', votePct: '2.2%', block: 'other', blockName: 'Soberanista / Izquierda' },
+  bildu: { seats: 7, range: '6–7', votePct: '1.8%', block: 'other', blockName: 'Soberanista vasco' },
+  junts: { seats: 6, range: '5–7', votePct: '1.9%', block: 'other', blockName: 'Soberanista catalán' },
+  pnv: { seats: 5, range: '5', votePct: '1.3%', block: 'other', blockName: 'Nacionalista vasco' },
+  podemos: { seats: 2, range: '2–3', votePct: '3.2%', block: 'left', blockName: 'Bloque Izquierda' },
+  bng: { seats: 2, range: '1–2', votePct: '0.9%', block: 'other', blockName: 'Soberanista gallego' },
+  coalicion_canaria: { seats: 1, range: '1', votePct: '0.5%', block: 'other', blockName: 'Regionalista canario' },
+  upn: { seats: 1, range: '1', votePct: '0.3%', block: 'right', blockName: 'Bloque Derecha / Foral' },
+  salf: { seats: 1, range: '0–2', votePct: '2.5%', block: 'other', blockName: 'Derecha antisistema' },
+  democracia_21: { seats: 0, range: '0–1', votePct: '1.8%', block: 'center', blockName: 'Centro reformista / D21' }
+};
+
+var ELECCIONES_29N_IDS = [
+  'coalicion_izquierdas', 'pp', 'psoe', 'vox', 'sumar', 'erc', 'bildu', 'junts',
+  'pnv', 'podemos', 'bng', 'coalicion_canaria', 'upn', 'salf', 'democracia_21'
+];
+
 var ESTATALES_IDS = ['pp', 'psoe', 'vox', 'podemos', 'sumar', 'erc', 'pnv', 'bildu', 'junts'];
 var REP2_IDS = [
   'ceda_esp', 'ceda',
@@ -222,6 +459,12 @@ function loadData() {
     .then(function(res) { return res.json(); })
     .then(function(data) {
       db = data;
+      window.db = db;
+      if (db.PartidosFalsos === true || db.PartidosFalsos === 'true' || (db.meta && (db.meta.PartidosFalsos === true || db.meta.PartidosFalsos === 'true'))) {
+        _partidosFalsos = true;
+      }
+      bindPartidosFalsosProperty(db);
+      if (db.meta) bindPartidosFalsosProperty(db.meta);
       setupRegionSwitcher();
       buildGrid();
       initZoom();
@@ -230,8 +473,17 @@ function loadData() {
       var btnAll = document.getElementById('btnAll');
       var btnSeats = document.getElementById('btnSeats');
       var btnEst = document.getElementById('btnEstatales');
+      var btn29N = document.getElementById('btn29N');
+      var btnVisor = document.getElementById('btnVisor');
       
       if (btnAll) btnAll.classList.add('active');
+      if (btn29N) {
+        btn29N.style.display = (currentRegion === 'esp') ? 'flex' : 'none';
+        btn29N.classList.remove('active');
+      }
+      if (btnVisor) {
+        btnVisor.style.display = 'none';
+      }
       if (btnSeats) btnSeats.style.display = 'flex';
       if (btnEst) btnEst.style.display = 'flex';
       if (btnSeats) btnSeats.classList.remove('active');
@@ -316,6 +568,8 @@ function setupRegionSwitcher() {
     document.title = tabTitles[currentRegion] || 'MAPA POLÍTICO';
 
     filterMode = 'all';
+    var btn29N = document.getElementById('btn29N');
+    var btnVisor = document.getElementById('btnVisor');
     var btnAll = document.getElementById('btnAll');
     var btnSeats = document.getElementById('btnSeats');
     var btnEst = document.getElementById('btnEstatales');
@@ -323,6 +577,14 @@ function setupRegionSwitcher() {
     var btnRep2 = document.getElementById('btnRep2');
     var btnHist = document.getElementById('btnHist');
     
+    if (btn29N) {
+      btn29N.style.display = (currentRegion === 'esp') ? 'flex' : 'none';
+      btn29N.classList.remove('active');
+    }
+    if (btnVisor) {
+      btnVisor.style.display = 'none';
+    }
+    closeVisorEscanos();
     if (btnAll) {
       btnAll.style.display = (currentRegion === 'esp' || currentRegion === 'gal') ? 'flex' : 'none';
       btnAll.classList.toggle('active', filterMode === 'all');
@@ -355,7 +617,11 @@ function setupRegionSwitcher() {
 
     // Parliament button: show only if region has parties with seats
     var btnParl = document.getElementById('btnParliament');
-    if (btnParl) btnParl.style.display = regionHasSeats(currentRegion) ? 'flex' : 'none';
+    if (btnParl) {
+      btnParl.style.display = regionHasSeats(currentRegion) ? 'flex' : 'none';
+      btnParl.textContent = '🏛️ HEMICICLO';
+      btnParl.title = 'Ver Hemiciclo Parlamentario';
+    }
 
     // Reset canvas so hover events re-bind with correct data
     var canvas = document.getElementById('chartCanvas');
@@ -390,6 +656,9 @@ function setupRegionSwitcher() {
 // ============================================================
 function setFilter(mode) {
   filterMode = mode;
+  var btn29N = document.getElementById('btn29N');
+  var btnVisor = document.getElementById('btnVisor');
+  var btnParl = document.getElementById('btnParliament');
   var btnAll = document.getElementById('btnAll');
   var btnSeats = document.getElementById('btnSeats');
   var btnEst = document.getElementById('btnEstatales');
@@ -397,6 +666,22 @@ function setFilter(mode) {
   var btnRep2 = document.getElementById('btnRep2');
   var btnHist = document.getElementById('btnHist');
   
+  if (btn29N) btn29N.classList.toggle('active', mode === '29n');
+  if (btnVisor) {
+    btnVisor.style.display = (mode === '29n' && currentRegion === 'esp') ? 'flex' : 'none';
+  }
+  if (mode !== '29n') {
+    closeVisorEscanos();
+  }
+  if (btnParl) {
+    if (mode === '29n' && currentRegion === 'esp') {
+      btnParl.textContent = '🏛️ HEMICICLO 29-N';
+      btnParl.title = 'Ver Hemiciclo Proyectado 29-N';
+    } else {
+      btnParl.textContent = '🏛️ HEMICICLO';
+      btnParl.title = 'Ver Hemiciclo Parlamentario';
+    }
+  }
   if (btnAll) btnAll.classList.toggle('active', mode === 'all');
   if (btnSeats) btnSeats.classList.toggle('active', mode === 'seats');
   if (btnEst) btnEst.classList.toggle('active', mode === 'estatales');
@@ -441,11 +726,22 @@ function buildPins() {
   if (!db || !db.parties) return;
 
   var filtered = db.parties.filter(function(p) {
+    if (!arePartidosFalsosEnabled() && isJokeParty(p)) {
+      return false;
+    }
     var inRegion = Array.isArray(p.region)
       ? p.region.indexOf(currentRegion) !== -1
       : p.region === currentRegion;
     if (!inRegion) return false;
 
+    // La Coalición de Izquierdas es exclusiva del modo elecciones 29-N
+    if (p.id === 'coalicion_izquierdas' && filterMode !== '29n') {
+      return false;
+    }
+
+    if (filterMode === '29n' && currentRegion === 'esp') {
+      return ELECCIONES_29N_IDS.indexOf(p.id) !== -1;
+    }
     if (filterMode === 'seats' && (currentRegion === 'esp' || currentRegion === 'gal')) {
       return p.seats_congress > 0;
     }
@@ -478,23 +774,27 @@ function buildPins() {
     bubble.className = 'pin-bubble';
     bubble.style.borderColor = party.color + '88';
 
-    var img = document.createElement('img');
-    img.loading = 'eager';
-    img.width = 32;
-    img.height = 32;
-    img.style.objectFit = 'contain';
-    img.alt = party.acronym;
-    setLogoImage(img, party.logo_url || '', function() {
+    if (party.logo_url) {
+      var img = document.createElement('img');
+      img.loading = 'eager';
+      img.width = 32;
+      img.height = 32;
+      img.style.objectFit = 'contain';
+      img.alt = party.acronym;
+      setLogoImage(img, party.logo_url, function() {
+        bubble.classList.add('no-logo');
+        bubble.style.background = party.color + '33';
+      });
+      bubble.appendChild(img);
+    } else {
       bubble.classList.add('no-logo');
       bubble.style.background = party.color + '33';
-    });
+    }
 
     var acr = document.createElement('div');
     acr.className = 'pin-acronym';
     acr.textContent = party.acronym;
     acr.style.color = party.color_secondary || party.color;
-
-    bubble.appendChild(img);
     bubble.appendChild(acr);
 
     var lbl = document.createElement('div');
@@ -503,6 +803,16 @@ function buildPins() {
 
     pin.appendChild(bubble);
     pin.appendChild(lbl);
+
+    if (filterMode === '29n' && currentRegion === 'esp') {
+      var pollData = ELECCIONES_29N_DATA[party.id];
+      if (pollData) {
+        var badge29n = document.createElement('div');
+        badge29n.className = 'badge-29n-pin';
+        badge29n.textContent = pollData.seats > 0 ? (pollData.seats + ' esc.') : '0 esc.';
+        pin.appendChild(badge29n);
+      }
+    }
 
     (function(pid) {
       pin.addEventListener('click', function(e) {
@@ -538,9 +848,48 @@ function buildSideList(parties) {
     cub: 'Cuba'
   };
   regionName.textContent = regionLabels[currentRegion] || 'Región';
-  total.textContent = 'Total: ' + parties.length;
+
+  var is29N = (filterMode === '29n' && currentRegion === 'esp');
+  if (is29N) {
+    parties = parties.slice().sort(function(a, b) {
+      var sa = (ELECCIONES_29N_DATA[a.id] ? ELECCIONES_29N_DATA[a.id].seats : 0);
+      var sb = (ELECCIONES_29N_DATA[b.id] ? ELECCIONES_29N_DATA[b.id].seats : 0);
+      if (sb !== sa) return sb - sa;
+      var va = parseFloat(ELECCIONES_29N_DATA[a.id] ? ELECCIONES_29N_DATA[a.id].votePct : '0');
+      var vb = parseFloat(ELECCIONES_29N_DATA[b.id] ? ELECCIONES_29N_DATA[b.id].votePct : '0');
+      return vb - va;
+    });
+  }
+
+  total.textContent = is29N ? 'Elecciones 29-N: ' + parties.length + ' fuerzas' : ('Total: ' + parties.length);
 
   scroll.innerHTML = '';
+
+  if (is29N) {
+    var banner = document.createElement('div');
+    banner.className = 'panel-29n-banner';
+    banner.innerHTML =
+      '<div class="panel-29n-header">' +
+        '<span class="panel-29n-title">🗳️ ELECCIONES 29-N</span>' +
+        '<span class="panel-29n-total">350 Escaños</span>' +
+      '</div>' +
+      '<div class="panel-29n-sub">Previsión promedio de encuestas públicas · Mayoría: 176</div>' +
+      '<div class="blocks-bar-29n">' +
+        '<div class="block-slice der" style="width: 57.4%;" title="Bloque Derecha: PP + VOX + UPN (201 escaños)">DER 201</div>' +
+        '<div class="block-slice izq" style="width: 39.7%;" title="Bloque Izquierda: PSOE + CIzq (139 escaños)">IZQ 139</div>' +
+        '<div class="block-slice otros" style="width: 2.9%;" title="Nac. / Regionalistas (10 escaños)">10</div>' +
+      '</div>' +
+      '<div class="blocks-legend-29n">' +
+        '<div class="blocks-legend-item"><div class="blocks-dot" style="background:#1565C0;"></div><span>Derecha: 201 (Mayoría)</span></div>' +
+        '<div class="blocks-legend-item"><div class="blocks-dot" style="background:#C62828;"></div><span>Izquierda: 139 (PSOE+CIzq)</span></div>' +
+        '<div class="blocks-legend-item"><div class="blocks-dot" style="background:#607D8B;"></div><span>Otros: 10</span></div>' +
+      '</div>' +
+      '<button type="button" class="panel-29n-visor-trigger" onclick="openVisorEscanos()">' +
+        '<span>📊</span> ABRIR VISOR DE ESCAÑOS & PACTÓMETRO' +
+      '</button>';
+    scroll.appendChild(banner);
+  }
+
   parties.forEach(function(party) {
     var item = document.createElement('div');
     item.className = 'party-list-item';
@@ -549,11 +898,27 @@ function buildSideList(parties) {
       selectParty(party.id);
     });
 
-    var img = document.createElement('img');
-    img.alt = party.acronym;
-     setLogoImage(img, party.logo_url || '', function() {
-       this.style.display = 'none';
-     }.bind(img));
+    var avatarEl;
+    if (party.logo_url) {
+      avatarEl = document.createElement('img');
+      avatarEl.alt = party.acronym;
+      setLogoImage(avatarEl, party.logo_url, function() {
+        var fallback = document.createElement('div');
+        fallback.className = 'party-list-item-avatar-text';
+        fallback.textContent = party.acronym;
+        fallback.style.background = party.color + '33';
+        fallback.style.color = party.color_secondary || party.color;
+        fallback.style.borderColor = party.color;
+        if (avatarEl.parentNode) avatarEl.parentNode.replaceChild(fallback, avatarEl);
+      });
+    } else {
+      avatarEl = document.createElement('div');
+      avatarEl.className = 'party-list-item-avatar-text';
+      avatarEl.textContent = party.acronym;
+      avatarEl.style.background = party.color + '33';
+      avatarEl.style.color = party.color_secondary || party.color;
+      avatarEl.style.borderColor = party.color;
+    }
 
     var info = document.createElement('div');
     info.className = 'party-list-item-info';
@@ -568,8 +933,20 @@ function buildSideList(parties) {
 
     info.appendChild(name);
     if (party.acronym) info.appendChild(acronym);
+
+    if (is29N && ELECCIONES_29N_DATA[party.id]) {
+      var poll = ELECCIONES_29N_DATA[party.id];
+      var badge = document.createElement('div');
+      badge.className = 'badge-29n-seats';
+      if (poll.seats > 0) {
+        badge.innerHTML = '🗳️ <strong>' + poll.seats + ' esc.</strong> (' + poll.range + ') · ' + poll.votePct;
+      } else {
+        badge.innerHTML = '🗳️ <strong>0 esc.</strong> (' + poll.range + ') · ' + poll.votePct;
+      }
+      info.appendChild(badge);
+    }
     
-    item.appendChild(img);
+    item.appendChild(avatarEl);
     item.appendChild(info);
 
     scroll.appendChild(item);
@@ -632,14 +1009,45 @@ function initZoom() {
   var compassEl = document.getElementById('compass');
   if (!compassEl) return;
 
-  // ── Mouse wheel zoom ──
+  // ── Mouse wheel zoom / container scroll ──
   compassEl.addEventListener('wheel', function(e) {
+    var wrap = compassEl.closest('.compass-wrap');
+    var isScrollable = wrap && (wrap.scrollHeight > wrap.clientHeight + 4);
+
+    // If Ctrl key is pressed, always zoom compass
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      var rect = compassEl.getBoundingClientRect();
+      var mx = e.clientX - rect.left;
+      var my = e.clientY - rect.top;
+      var factor = e.deltaY < 0 ? 1.12 : 0.9;
+      zoomAt(factor, mx, my);
+      return;
+    }
+
+    // If compass is at base zoom (1) and wrap overflows, allow natural scroll!
+    if (zoomLevel === 1 && isScrollable) {
+      return;
+    }
+
+    // If already zoomed in (zoomLevel > 1)
+    if (zoomLevel > 1) {
+      e.preventDefault();
+      var rect2 = compassEl.getBoundingClientRect();
+      var mx2 = e.clientX - rect2.left;
+      var my2 = e.clientY - rect2.top;
+      var factor2 = e.deltaY < 0 ? 1.12 : 0.9;
+      zoomAt(factor2, mx2, my2);
+      return;
+    }
+
+    // Default zoom when container doesn't need vertical scrolling
     e.preventDefault();
-    var rect = compassEl.getBoundingClientRect();
-    var mx = e.clientX - rect.left;
-    var my = e.clientY - rect.top;
-    var factor = e.deltaY < 0 ? 1.12 : 0.9;
-    zoomAt(factor, mx, my);
+    var rect3 = compassEl.getBoundingClientRect();
+    var mx3 = e.clientX - rect3.left;
+    var my3 = e.clientY - rect3.top;
+    var factor3 = e.deltaY < 0 ? 1.12 : 0.9;
+    zoomAt(factor3, mx3, my3);
   }, { passive: false });
 
   // ── Mouse drag (pan) ──
@@ -771,11 +1179,35 @@ function selectParty(id) {
   document.getElementById('panelContent').classList.add('visible');
 
   var logoImg = document.getElementById('pLogo');
-  setLogoImage(logoImg, party.logo_url || '', function() {
-    logoImg.parentElement.classList.add('logo-err');
-  });
-  logoImg.alt = party.name;
-  logoImg.parentElement.classList.remove('logo-err');
+  var logoText = document.getElementById('pLogoText');
+  if (party.logo_url) {
+    if (logoText) logoText.style.display = 'none';
+    if (logoImg) {
+      logoImg.style.display = 'block';
+      logoImg.alt = party.name;
+      logoImg.parentElement.classList.remove('logo-err');
+      setLogoImage(logoImg, party.logo_url, function() {
+        if (logoText) {
+          logoImg.style.display = 'none';
+          logoText.style.display = 'flex';
+          logoText.textContent = party.acronym;
+          logoText.style.color = party.color_secondary || party.color;
+        } else {
+          logoImg.parentElement.classList.add('logo-err');
+        }
+      });
+    }
+  } else {
+    if (logoImg) {
+      logoImg.style.display = 'none';
+      logoImg.parentElement.classList.remove('logo-err');
+    }
+    if (logoText) {
+      logoText.style.display = 'flex';
+      logoText.textContent = party.acronym || 'CIzq';
+      logoText.style.color = party.color_secondary || party.color;
+    }
+  }
 
   document.getElementById('pAcronym').textContent = party.acronym;
   document.getElementById('pName').textContent = party.name;
@@ -800,6 +1232,43 @@ function selectParty(id) {
   document.getElementById('pSeats').textContent = party.seats_congress;
   document.getElementById('pFounded').textContent = party.founded;
   document.getElementById('pDesc').textContent = party.description || '';
+
+  // 29-N Card
+  var card29N = document.getElementById('panel29NCard');
+  if (card29N) {
+    if (currentRegion === 'esp' && ELECCIONES_29N_DATA[id]) {
+      var poll = ELECCIONES_29N_DATA[id];
+      var extraHtml = '';
+      if (poll.breakdown && poll.breakdown.length > 0) {
+        extraHtml = '<div style="margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1);">' +
+          '<div style="font-size:9.5px; text-transform:uppercase; color:#e1bee7; margin-bottom:5px; font-weight:700;">Reparto interno estimado de la coalición:</div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:6px;">';
+        poll.breakdown.forEach(function(b) {
+          extraHtml += '<span style="background:rgba(255,255,255,0.06); border:1px solid ' + b.color + '66; border-radius:4px; padding:2px 6px; font-size:10px; color:#fff;">' +
+            '<span style="color:' + b.color + '; font-weight:700;">' + b.name + ':</span> ' + b.seats + ' esc.</span>';
+        });
+        extraHtml += '</div></div>';
+      } else if (poll.inCoalition) {
+        extraHtml = '<div style="margin-top:8px; font-size:10.5px; color:#e1bee7; background:rgba(142,36,170,0.15); border:1px solid rgba(186,104,200,0.3); padding:6px 8px; border-radius:6px;">' +
+          '🤝 <strong>En Coalición de Izquierdas:</strong> Concurre dentro del frente unitario (Sumar + Podemos + ERC + BNG + Bildu) con 34 escaños conjuntos.' +
+        '</div>';
+      }
+      card29N.innerHTML =
+        '<div class="party-29n-card">' +
+          '<div class="party-29n-card-title">🗳️ PREVISIÓN ELECCIONES 29-N</div>' +
+          '<div class="party-29n-card-val">' + (poll.seats > 0 ? (poll.seats + ' escaños') : '0 escaños') +
+            ' <span style="font-size:12px; font-weight:normal; color:#ffb86c;">(Horquilla: ' + poll.range + ')</span></div>' +
+          '<div class="party-29n-card-desc">Voto estimado: <strong>' + poll.votePct + '</strong> · ' + poll.blockName + '</div>' +
+          '<div style="font-size:11px; color:rgba(255,255,255,0.7); margin-top:5px; line-height:1.4;">' + poll.highlight + '</div>' +
+          extraHtml +
+          '<button onclick="openVisorEscanos()" style="margin-top:10px; width:100%; padding:6px 10px; background:linear-gradient(135deg, rgba(142,36,170,0.3), rgba(33,150,243,0.3)); border:1px solid rgba(186,104,200,0.5); color:#fff; border-radius:6px; font-family:\'IBM Plex Mono\', monospace; font-size:10px; cursor:pointer; font-weight:600;">📊 Abrir Visor de Escaños y Pactómetro</button>' +
+        '</div>';
+      card29N.style.display = 'block';
+    } else {
+      card29N.style.display = 'none';
+      card29N.innerHTML = '';
+    }
+  }
 
   // Position bars
   var posDiv = document.getElementById('positionBars');
@@ -972,6 +1441,8 @@ function deselectAll() {
   activePin = null;
   document.getElementById('panelEmpty').style.display = '';
   document.getElementById('panelContent').classList.remove('visible');
+  var card29N = document.getElementById('panel29NCard');
+  if (card29N) { card29N.style.display = 'none'; card29N.innerHTML = ''; }
   var btnEvo = document.getElementById('btnEvolution');
   if (btnEvo) btnEvo.style.display = 'none';
   closeEvolution();
@@ -995,6 +1466,8 @@ function initSearch() {
     if (!db || !db.parties) return;
 
     var results = db.parties.filter(function(p) {
+      if (!arePartidosFalsosEnabled() && isJokeParty(p)) return false;
+      if (p.id === 'coalicion_izquierdas' && filterMode !== '29n') return false;
       return (
         p.name.toLowerCase().indexOf(query) !== -1 ||
         p.acronym.toLowerCase().indexOf(query) !== -1 ||
@@ -1013,13 +1486,28 @@ function initSearch() {
         var item = document.createElement('div');
         item.className = 'search-result';
 
-        var logo = document.createElement('img');
-        logo.className = 'search-result-logo';
-        logo.alt = party.acronym;
-        setLogoImage(logo, party.logo_url || '', function() {
-          logo.style.background = party.color + '44';
-          logo.src = '';
-        });
+        var logo;
+        if (party.logo_url) {
+          logo = document.createElement('img');
+          logo.className = 'search-result-logo';
+          logo.alt = party.acronym;
+          setLogoImage(logo, party.logo_url, function() {
+            logo.style.background = party.color + '44';
+            logo.src = '';
+          });
+        } else {
+          logo = document.createElement('div');
+          logo.className = 'search-result-logo';
+          logo.style.display = 'flex';
+          logo.style.alignItems = 'center';
+          logo.style.justifyContent = 'center';
+          logo.style.fontFamily = "'IBM Plex Mono', monospace";
+          logo.style.fontSize = '9px';
+          logo.style.fontWeight = 'bold';
+          logo.style.color = party.color_secondary || party.color;
+          logo.style.background = party.color + '33';
+          logo.textContent = party.acronym;
+        }
 
         var info = document.createElement('div');
         info.className = 'search-result-info';
@@ -1864,13 +2352,261 @@ function downloadPartyCard() {
   });
 }
 
+// ============================================================
+//  PARLIAMENT SEAT COMPARISON (Año actual vs 29-N / 2019)
+// ============================================================
+var ESP_CURRENT_CONGRESS_SEATS = {
+  pp: 137,
+  psoe: 121,
+  vox: 33,
+  sumar: 27,
+  podemos: 4,
+  erc: 7,
+  bildu: 6,
+  junts: 7,
+  pnv: 5,
+  bng: 1,
+  coalicion_canaria: 1,
+  upn: 1,
+  coalicion_izquierdas: 45 // Sumar (27) + Podemos (4) + ERC (7) + Bildu (6) + BNG (1) = 45
+};
+
+var ESP_2019_CONGRESS_SEATS = {
+  pp: 89,
+  psoe: 120,
+  vox: 52,
+  sumar: 35,
+  podemos: 35,
+  erc: 13,
+  bildu: 5,
+  junts: 8,
+  pnv: 6,
+  bng: 1,
+  coalicion_canaria: 2,
+  upn: 2
+};
+
+function getPartySeatComparison(partyId, is29N) {
+  var p = db && db.parties ? db.parties.find(function(x) { return x.id === partyId; }) : null;
+  if (!p) return null;
+
+  var currentSeats = ESP_CURRENT_CONGRESS_SEATS[partyId];
+  if (currentSeats === undefined) {
+    currentSeats = (p.seats_congress !== undefined) ? p.seats_congress : 0;
+  }
+
+  var targetSeats = 0;
+  var targetLabel = '';
+  var baselineLabel = '';
+  var diff = 0;
+  var note = '';
+
+  if (is29N) {
+    baselineLabel = 'Año actual (2024)';
+    targetLabel = 'Elecciones 29-N';
+
+    if (visorCoalitionMode && ELECCIONES_29N_DATA[partyId]) {
+      targetSeats = ELECCIONES_29N_DATA[partyId].seats;
+    } else if (!visorCoalitionMode && ELECCIONES_29N_SEPARATE_DATA[partyId]) {
+      targetSeats = ELECCIONES_29N_SEPARATE_DATA[partyId].seats;
+    } else if (ELECCIONES_29N_DATA[partyId]) {
+      targetSeats = ELECCIONES_29N_DATA[partyId].seats;
+    } else {
+      targetSeats = 0;
+    }
+
+    if (partyId === 'coalicion_izquierdas') {
+      diff = targetSeats - currentSeats; // 34 - 45 = -11
+      note = 'Frente unitario de izquierdas (Sumar + Podemos + ERC + Bildu + BNG). Escaños actuales conjuntos: 45. Proyección 29-N: 34 (+6 escaños netos de ventaja unitaria frente a los 28 de listas separadas).';
+    } else if (partyId === 'democracia_21') {
+      diff = 0;
+      note = 'Nueva formación política reformista para el 29-N (Horquilla: 0–1 escaño).';
+    } else if (partyId === 'salf') {
+      diff = 0;
+      note = 'Fuerza extraparlamentaria en el Congreso actual (Horquilla: 0–1 escaño).';
+    } else {
+      diff = targetSeats - currentSeats;
+      if (ELECCIONES_29N_DATA[partyId] && ELECCIONES_29N_DATA[partyId].highlight) {
+        note = ELECCIONES_29N_DATA[partyId].highlight;
+      }
+    }
+  } else {
+    baselineLabel = 'Elecciones 2019';
+    targetLabel = 'Congreso Actual (2024)';
+    var prevSeats = ESP_2019_CONGRESS_SEATS[partyId] !== undefined ? ESP_2019_CONGRESS_SEATS[partyId] : currentSeats;
+    targetSeats = currentSeats;
+    currentSeats = prevSeats;
+    diff = targetSeats - currentSeats;
+    note = 'Evolución entre las elecciones generales de 2019 y la composición de la actual legislatura.';
+  }
+
+  var diffSign = '';
+  var diffClass = 'diff-zero';
+  if (diff > 0) {
+    diffSign = '+' + diff;
+    diffClass = 'diff-pos';
+  } else if (diff < 0) {
+    diffSign = String(diff);
+    diffClass = 'diff-neg';
+  } else {
+    diffSign = '= 0';
+    diffClass = 'diff-zero';
+  }
+
+  return {
+    party: p,
+    baselineLabel: baselineLabel,
+    baselineSeats: currentSeats,
+    targetLabel: targetLabel,
+    targetSeats: targetSeats,
+    diff: diff,
+    diffSign: diffSign,
+    diffClass: diffClass,
+    note: note
+  };
+}
+
+var selectedParliamentParty = null;
+var currentParliamentTotalSeats = 350;
+
+function clearParliamentComparison() {
+  selectedParliamentParty = null;
+  var card = document.getElementById('parliamentComparisonCard');
+  if (card) card.style.display = 'none';
+
+  var hint = document.getElementById('parliamentClickHint');
+  if (hint) {
+    hint.textContent = '💡 Haz clic en cualquier fuerza política para ver su comparativa y evolución de escaños (+ / -) con el año actual';
+  }
+
+  var centerText = document.getElementById('parliamentCenterText');
+  if (centerText) {
+    centerText.innerHTML =
+      '<div style="font-size:36px; font-weight:bold;" id="parliamentTotalSeats">' + (currentParliamentTotalSeats || 350) + '</div>' +
+      '<div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Escaños</div>';
+  }
+
+  document.querySelectorAll('#parliamentSvg .parliament-slice').forEach(function(el) {
+    el.classList.remove('selected-slice', 'dimmed-slice');
+  });
+  document.querySelectorAll('#parliamentLegend .parliament-legend-item').forEach(function(el) {
+    el.classList.remove('active');
+  });
+}
+
+function selectParliamentParty(partyId) {
+  if (selectedParliamentParty === partyId) {
+    clearParliamentComparison();
+    return;
+  }
+
+  selectedParliamentParty = partyId;
+  var is29N = (filterMode === '29n' && currentRegion === 'esp');
+  var comp = getPartySeatComparison(partyId, is29N);
+  if (!comp) return;
+
+  var card = document.getElementById('parliamentComparisonCard');
+  var pccAvatar = document.getElementById('pccBadge') || document.getElementById('pccAvatar');
+  var pccName = document.getElementById('pccName');
+  var pccSub = document.getElementById('pccSub');
+  var pccBaselineLabel = document.getElementById('pccBaselineLabel');
+  var pccBaselineSeats = document.getElementById('pccBaselineSeats');
+  var pccTargetLabel = document.getElementById('pccTargetLabel');
+  var pccTargetSeats = document.getElementById('pccTargetSeats');
+  var pccDiffBadge = document.getElementById('pccDiffBadge');
+  var pccNote = document.getElementById('pccNote');
+  var hint = document.getElementById('parliamentClickHint');
+
+  if (hint) {
+    hint.textContent = 'Mostrando evolución de ' + (comp.party.acronym || comp.party.name) + '. Haz clic en otro partido para comparar o en ✕ para volver.';
+  }
+
+  if (pccAvatar) {
+    pccAvatar.innerHTML = '';
+    var logoUrl = comp.party.logo_url || getPartyLogoUrl(comp.party.id || comp.party.acronym || comp.party.name);
+    if (logoUrl) {
+      var img = document.createElement('img');
+      img.alt = comp.party.acronym || comp.party.name;
+      setLogoImage(img, logoUrl, function() {
+        pccAvatar.innerHTML = '<span class="pcc-badge-text" style="color:' + (comp.party.color_secondary || comp.party.color) + ';">' + (comp.party.acronym || 'CIzq') + '</span>';
+      });
+      pccAvatar.appendChild(img);
+    } else {
+      pccAvatar.innerHTML = '<span class="pcc-badge-text" style="color:' + (comp.party.color_secondary || comp.party.color) + ';">' + (comp.party.acronym || 'CIzq') + '</span>';
+    }
+  }
+
+  if (pccName) pccName.textContent = (comp.party.name || comp.party.acronym) + (comp.party.acronym ? ' (' + comp.party.acronym + ')' : '');
+  if (pccSub) {
+    var subText = (comp.party.leader ? 'Líder: ' + comp.party.leader : '');
+    if (is29N && ELECCIONES_29N_DATA[partyId]) {
+      subText += (subText ? ' · ' : '') + ELECCIONES_29N_DATA[partyId].votePct + ' voto est.';
+    }
+    pccSub.textContent = subText || 'Fuerza política';
+  }
+
+  if (pccBaselineLabel) pccBaselineLabel.textContent = comp.baselineLabel;
+  if (pccBaselineSeats) pccBaselineSeats.textContent = comp.baselineSeats + ' esc.';
+  if (pccTargetLabel) pccTargetLabel.textContent = comp.targetLabel;
+  if (pccTargetSeats) pccTargetSeats.textContent = comp.targetSeats + ' esc.';
+
+  if (pccDiffBadge) {
+    pccDiffBadge.textContent = comp.diffSign;
+    pccDiffBadge.className = 'pcc-diff-badge ' + comp.diffClass;
+  }
+
+  if (pccNote) {
+    if (comp.note) {
+      pccNote.style.display = 'block';
+      pccNote.textContent = comp.note;
+    } else {
+      pccNote.style.display = 'none';
+    }
+  }
+
+  if (card) {
+    card.style.display = 'block';
+    if (window.innerWidth < 768) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  var centerText = document.getElementById('parliamentCenterText');
+  if (centerText) {
+    centerText.innerHTML =
+      '<div style="font-size:32px; font-weight:800; color:' + (comp.party.color || '#fff') + ';">' + comp.targetSeats + '</div>' +
+      '<div class="center-diff-pill ' + comp.diffClass + '">' + comp.diffSign + '</div>' +
+      '<div style="font-size:11px; color:#aaa; font-family:\'IBM Plex Mono\', monospace; margin-top:2px;">' + (comp.party.acronym || comp.party.name) + '</div>';
+  }
+
+  document.querySelectorAll('#parliamentSvg .parliament-slice').forEach(function(el) {
+    if (el.getAttribute('data-party-id') === partyId) {
+      el.classList.add('selected-slice');
+      el.classList.remove('dimmed-slice');
+    } else {
+      el.classList.remove('selected-slice');
+      el.classList.add('dimmed-slice');
+    }
+  });
+
+  document.querySelectorAll('#parliamentLegend .parliament-legend-item').forEach(function(el) {
+    if (el.getAttribute('data-party-id') === partyId) {
+      el.classList.add('active');
+    } else {
+      el.classList.remove('active');
+    }
+  });
+}
+
 function openParliament() {
   document.getElementById('parliamentModal').style.display = 'flex';
+  clearParliamentComparison();
   renderParliament();
 }
 
 function closeParliament() {
   document.getElementById('parliamentModal').style.display = 'none';
+  clearParliamentComparison();
 }
 
 function renderParliament() {
@@ -1890,19 +2626,50 @@ function renderParliament() {
   }
   if (tooltip) tooltip.style.display = 'none';
   
-  var parties = db.parties.filter(function(p) {
-    var inReg = Array.isArray(p.region)
-      ? p.region.indexOf(currentRegion) !== -1
-      : p.region === currentRegion;
-    return inReg && p.seats_congress > 0 && HIST_IDS.indexOf(p.id) === -1;
-  });
+  var is29N = (filterMode === '29n' && currentRegion === 'esp');
+  var pTitle = modal ? modal.querySelector('h2') : null;
+  var pSub = document.getElementById('parliamentSubtitle');
+  if (pTitle) {
+    pTitle.textContent = is29N ? 'Hemiciclo Proyectado · Elecciones 29-N' : 'Hemiciclo Parlamentario';
+  }
+  if (pSub) {
+    pSub.textContent = is29N
+      ? 'Previsión de 350 escaños según encuestas públicas · Mayoría absoluta en 176'
+      : 'Reparto de escaños de las fuerzas con representación';
+  }
+
+  var parties;
+  if (is29N) {
+    var parliament29NIds = ['coalicion_izquierdas', 'psoe', 'pnv', 'junts', 'coalicion_canaria', 'upn', 'pp', 'vox'];
+    parties = db.parties.filter(function(p) {
+      return parliament29NIds.indexOf(p.id) !== -1 && ELECCIONES_29N_DATA[p.id] && ELECCIONES_29N_DATA[p.id].seats > 0;
+    }).map(function(p) {
+      var copy = Object.assign({}, p);
+      copy.seats_congress = ELECCIONES_29N_DATA[p.id].seats;
+      return copy;
+    });
+  } else {
+    parties = db.parties.filter(function(p) {
+      var inReg = Array.isArray(p.region)
+        ? p.region.indexOf(currentRegion) !== -1
+        : p.region === currentRegion;
+      return inReg && p.seats_congress > 0 && HIST_IDS.indexOf(p.id) === -1;
+    });
+  }
   
   parties.sort(function(a, b) { return a.position.x - b.position.x; });
   
   var totalSeats = parties.reduce(function(sum, p) { return sum + p.seats_congress; }, 0);
-  totalEl.textContent = totalSeats;
+  currentParliamentTotalSeats = totalSeats;
+  if (totalEl) totalEl.textContent = totalSeats;
   
   if (totalSeats === 0) return;
+
+  svg.addEventListener('click', function(e) {
+    if (!e.target || e.target.tagName !== 'path' || !e.target.classList.contains('parliament-slice')) {
+      clearParliamentComparison();
+    }
+  });
 
   var currentAngle = Math.PI;
   var radius = 100;
@@ -1938,48 +2705,91 @@ function renderParliament() {
     path.setAttribute('fill', p.color);
     path.setAttribute('stroke', '#0a0b12');
     path.setAttribute('stroke-width', '1.5');
+    path.setAttribute('class', 'parliament-slice');
+    path.setAttribute('data-party-id', p.id);
     path.style.cursor = 'pointer';
+
+    var comp = getPartySeatComparison(p.id, is29N);
     var titleEl = document.createElementNS(ns, 'title');
-    titleEl.textContent = p.acronym + ' (' + p.seats_congress + ' escaños)';
+    titleEl.textContent = p.acronym + ': ' + p.seats_congress + ' escaños' + (comp ? ' (Evolución: ' + comp.diffSign + ')' : '');
     path.appendChild(titleEl);
     svg.appendChild(path);
 
     var logoUrl = p.logo_url || getPartyLogoUrl(p.id || p.acronym || p.name);
     var minLogoAngle = 0.16;
-    if (logoUrl && angleSpan >= minLogoAngle) {
+    if (angleSpan >= minLogoAngle) {
       var midAngle = (currentAngle + nextAngle) / 2;
       var logoRadius = radius - (thickness * 0.5);
       var lx = Math.cos(midAngle) * logoRadius;
       var ly = -Math.sin(midAngle) * logoRadius;
-      var size = Math.max(14, Math.min(22, angleSpan * 34));
-      var logoW = Math.round(size * 1.35);
-      var logoH = Math.round(size * 0.86);
 
-      var logoBg = document.createElementNS(ns, 'rect');
-      logoBg.setAttribute('x', lx - (logoW / 2));
-      logoBg.setAttribute('y', ly - (logoH / 2));
-      logoBg.setAttribute('width', logoW);
-      logoBg.setAttribute('height', logoH);
-      logoBg.setAttribute('rx', Math.max(2, Math.round(logoH * 0.2)));
-      logoBg.setAttribute('fill', 'rgba(255,255,255,0.92)');
-      logoBg.setAttribute('stroke', 'rgba(10,11,18,0.65)');
-      logoBg.setAttribute('stroke-width', '0.8');
-      logoBg.setAttribute('class', 'parliament-logo-bg');
-      svg.appendChild(logoBg);
+      if (logoUrl) {
+        var size = Math.max(14, Math.min(22, angleSpan * 34));
+        var logoW = Math.round(size * 1.35);
+        var logoH = Math.round(size * 0.86);
 
-      var logo = document.createElementNS(ns, 'image');
-      logo.setAttribute('href', getSafeLogoUrl(logoUrl));
-      logo.setAttributeNS('http://www.w3.org/1999/xlink', 'href', getSafeLogoUrl(logoUrl));
-      logo.setAttribute('x', lx - (logoW / 2) + 1);
-      logo.setAttribute('y', ly - (logoH / 2) + 1);
-      logo.setAttribute('width', logoW - 2);
-      logo.setAttribute('height', logoH - 2);
-      logo.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-      logo.setAttribute('class', 'parliament-logo');
-      svg.appendChild(logo);
+        var logoBg = document.createElementNS(ns, 'rect');
+        logoBg.setAttribute('x', lx - (logoW / 2));
+        logoBg.setAttribute('y', ly - (logoH / 2));
+        logoBg.setAttribute('width', logoW);
+        logoBg.setAttribute('height', logoH);
+        logoBg.setAttribute('rx', Math.max(2, Math.round(logoH * 0.2)));
+        logoBg.setAttribute('fill', 'rgba(255,255,255,0.92)');
+        logoBg.setAttribute('stroke', 'rgba(10,11,18,0.65)');
+        logoBg.setAttribute('stroke-width', '0.8');
+        logoBg.setAttribute('class', 'parliament-logo-bg');
+        logoBg.setAttribute('pointer-events', 'none');
+        svg.appendChild(logoBg);
+
+        var logo = document.createElementNS(ns, 'image');
+        logo.setAttribute('href', getSafeLogoUrl(logoUrl));
+        logo.setAttributeNS('http://www.w3.org/1999/xlink', 'href', getSafeLogoUrl(logoUrl));
+        logo.setAttribute('x', lx - (logoW / 2) + 1);
+        logo.setAttribute('y', ly - (logoH / 2) + 1);
+        logo.setAttribute('width', logoW - 2);
+        logo.setAttribute('height', logoH - 2);
+        logo.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        logo.setAttribute('class', 'parliament-logo');
+        logo.setAttribute('pointer-events', 'none');
+        svg.appendChild(logo);
+      } else {
+        var txtW = 30;
+        var txtH = 15;
+        var txtBg = document.createElementNS(ns, 'rect');
+        txtBg.setAttribute('x', lx - (txtW / 2));
+        txtBg.setAttribute('y', ly - (txtH / 2));
+        txtBg.setAttribute('width', txtW);
+        txtBg.setAttribute('height', txtH);
+        txtBg.setAttribute('rx', '3');
+        txtBg.setAttribute('fill', '#ffffff');
+        txtBg.setAttribute('stroke', 'rgba(10,11,18,0.65)');
+        txtBg.setAttribute('stroke-width', '0.8');
+        txtBg.setAttribute('pointer-events', 'none');
+        svg.appendChild(txtBg);
+
+        var textEl = document.createElementNS(ns, 'text');
+        textEl.setAttribute('x', lx);
+        textEl.setAttribute('y', ly + 3.8);
+        textEl.setAttribute('text-anchor', 'middle');
+        textEl.setAttribute('font-family', "'IBM Plex Mono', monospace");
+        textEl.setAttribute('font-size', '9.5');
+        textEl.setAttribute('font-weight', '800');
+        textEl.setAttribute('fill', p.color || '#8E24AA');
+        textEl.setAttribute('pointer-events', 'none');
+        textEl.textContent = p.acronym || 'CIzq';
+        svg.appendChild(textEl);
+      }
     }
 
-    (function(party, logo, total) {
+    // Click handler to show seat comparison
+    (function(pid) {
+      path.addEventListener('click', function(e) {
+        e.stopPropagation();
+        selectParliamentParty(pid);
+      });
+    })(p.id);
+
+    (function(party, logo, total, compInfo) {
       path.addEventListener('mousemove', function(e) {
         if (!tooltip) return;
         var percent = total > 0 ? ((party.seats_congress / total) * 100).toFixed(1) : '0.0';
@@ -1988,10 +2798,12 @@ function renderParliament() {
         var logoHtml = logo
           ? '<img class="parliament-tooltip-logo" src="' + logo + '" alt="" />'
           : '<span class="parliament-tooltip-dot" style="background:' + party.color + '"></span>';
+        var diffHtml = compInfo ? (' · Evolución: <strong class="' + compInfo.diffClass + '">' + compInfo.diffSign + '</strong>') : '';
         tooltip.innerHTML =
           '<div class="parliament-tooltip-title">' + titleText + acronym + '</div>' +
           '<div class="parliament-tooltip-row">' + logoHtml +
-          '<span>' + party.seats_congress + ' escaños · ' + percent + '%</span></div>';
+          '<span>' + party.seats_congress + ' escaños · ' + percent + '%' + diffHtml + '</span></div>' +
+          '<div style="font-size:9.5px; color:#ffb86c; margin-top:3px;">👆 Clic para fijar comparativa detallada</div>';
         tooltip.style.display = 'block';
         var x = e.clientX + 12;
         var y = e.clientY + 12;
@@ -2008,11 +2820,12 @@ function renderParliament() {
       path.addEventListener('mouseleave', function() {
         if (tooltip) tooltip.style.display = 'none';
       });
-    })(p, logoUrl, totalSeats);
+    })(p, logoUrl, totalSeats, comp);
     
     var legItem = document.createElement('div');
-    legItem.className = 'legend-item';
-    legItem.style.marginRight = '12px';
+    legItem.className = 'legend-item parliament-legend-item';
+    legItem.setAttribute('data-party-id', p.id);
+    legItem.style.marginRight = '10px';
     var dot;
     if (logoUrl) {
       dot = document.createElement('img');
@@ -2025,10 +2838,19 @@ function renderParliament() {
       dot.style.background = p.color;
     }
     var text = document.createElement('span');
-    text.textContent = p.acronym + ' (' + p.seats_congress + ')';
+    var diffTag = comp ? ' (' + comp.diffSign + ')' : '';
+    text.textContent = p.acronym + ' ' + p.seats_congress + diffTag;
     text.style.display = 'inline';
     legItem.appendChild(dot);
     legItem.appendChild(text);
+
+    (function(pid) {
+      legItem.addEventListener('click', function(e) {
+        e.stopPropagation();
+        selectParliamentParty(pid);
+      });
+    })(p.id);
+
     legend.appendChild(legItem);
     
     currentAngle = nextAngle;
@@ -2128,6 +2950,8 @@ function openComparator() {
   document.getElementById('comparatorModal').style.display = 'flex';
 
   comparatorCandidates = db.parties.filter(function(p) {
+    if (!arePartidosFalsosEnabled() && isJokeParty(p)) return false;
+    if (p.id === 'coalicion_izquierdas' && filterMode !== '29n') return false;
     return p.id !== currentCompParty1;
   });
   comparatorCandidates.sort(function(a, b) { return (a.name || a.acronym).localeCompare(b.name || b.acronym); });
@@ -2248,5 +3072,416 @@ function renderCompParty(id, containerId) {
     });
   }
 }
+
+// ============================================================
+//  VISOR DE ESCAÑOS & PACTÓMETRO 29-N
+// ============================================================
+var visorCoalitionMode = true; // true: con Gran Coalición de Izquierdas, false: listas separadas
+var visorPactParties = ['pp', 'vox', 'upn']; // pacto inicial: Bloque Derecha
+
+function openVisorEscanos() {
+  var modal = document.getElementById('visorModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  modal.classList.add('open');
+  renderVisor();
+}
+
+function closeVisorEscanos() {
+  var modal = document.getElementById('visorModal');
+  if (modal) {
+    modal.style.display = 'none';
+    modal.classList.remove('open');
+  }
+}
+
+function setVisorCoalitionMode(isCoalition) {
+  visorCoalitionMode = isCoalition;
+  var btnCoal = document.getElementById('visorTabCoalition');
+  var btnSep = document.getElementById('visorTabSeparate');
+  if (btnCoal) btnCoal.classList.toggle('active', isCoalition);
+  if (btnSep) btnSep.classList.toggle('active', !isCoalition);
+
+  if (isCoalition) {
+    var hasLeft = visorPactParties.some(function(id) {
+      return ['sumar', 'podemos', 'erc', 'bildu', 'bng'].indexOf(id) !== -1;
+    });
+    if (hasLeft && visorPactParties.indexOf('coalicion_izquierdas') === -1) {
+      visorPactParties.push('coalicion_izquierdas');
+    }
+    visorPactParties = visorPactParties.filter(function(id) {
+      return ['sumar', 'podemos', 'erc', 'bildu', 'bng'].indexOf(id) === -1;
+    });
+  } else {
+    if (visorPactParties.indexOf('coalicion_izquierdas') !== -1) {
+      visorPactParties = visorPactParties.filter(function(id) { return id !== 'coalicion_izquierdas'; });
+      ['sumar', 'podemos', 'erc', 'bildu', 'bng'].forEach(function(id) {
+        if (visorPactParties.indexOf(id) === -1) visorPactParties.push(id);
+      });
+    }
+  }
+
+  renderVisor();
+}
+
+function togglePactParty(partyId) {
+  var idx = visorPactParties.indexOf(partyId);
+  if (idx !== -1) {
+    visorPactParties.splice(idx, 1);
+  } else {
+    visorPactParties.push(partyId);
+  }
+  renderVisor();
+}
+
+function applyPactPreset(preset) {
+  if (preset === 'derecha') {
+    visorPactParties = ['pp', 'vox', 'upn'];
+  } else if (preset === 'izquierda') {
+    if (visorCoalitionMode) {
+      visorPactParties = ['psoe', 'coalicion_izquierdas', 'pnv', 'junts'];
+    } else {
+      visorPactParties = ['psoe', 'sumar', 'podemos', 'erc', 'bildu', 'bng', 'pnv', 'junts'];
+    }
+  } else if (preset === 'solo_izq') {
+    if (visorCoalitionMode) {
+      visorPactParties = ['psoe', 'coalicion_izquierdas'];
+    } else {
+      visorPactParties = ['psoe', 'sumar', 'podemos', 'erc', 'bildu', 'bng'];
+    }
+  } else if (preset === 'reset') {
+    visorPactParties = [];
+  }
+  renderVisor();
+}
+
+function renderVisor() {
+  var svg = document.getElementById('visorSvg');
+  var centerNum = document.getElementById('visorCenterNumber');
+  var tally = document.getElementById('pactTally');
+  var fill = document.getElementById('pactFill');
+  var status = document.getElementById('pactStatus');
+  var chipsWrap = document.getElementById('visorChips');
+  var tableBody = document.getElementById('visorTableBody');
+  var coalitionBanner = document.getElementById('visorCoalitionBanner');
+
+  if (!svg || !db || !db.parties) return;
+  svg.innerHTML = '';
+  if (chipsWrap) chipsWrap.innerHTML = '';
+  if (tableBody) tableBody.innerHTML = '';
+
+  if (coalitionBanner) {
+    coalitionBanner.style.display = visorCoalitionMode ? 'block' : 'none';
+  }
+
+  // Determine active party list based on mode
+  var parties = [];
+  if (visorCoalitionMode) {
+    // Mode A: Con Coalición de Izquierdas (Sumar + Podemos + ERC + BNG + Bildu)
+    var orderA = ['coalicion_izquierdas', 'psoe', 'pnv', 'junts', 'coalicion_canaria', 'upn', 'pp', 'vox'];
+    orderA.forEach(function(pid) {
+      var p = db.parties.find(function(x) { return x.id === pid; });
+      if (p && ELECCIONES_29N_DATA[pid]) {
+        var copy = Object.assign({}, p);
+        copy.seats = ELECCIONES_29N_DATA[pid].seats;
+        copy.range = ELECCIONES_29N_DATA[pid].range;
+        copy.votePct = ELECCIONES_29N_DATA[pid].votePct;
+        copy.blockName = ELECCIONES_29N_DATA[pid].blockName;
+        parties.push(copy);
+      }
+    });
+  } else {
+    // Mode B: Listas por separado
+    var orderB = ['bildu', 'bng', 'erc', 'podemos', 'sumar', 'psoe', 'pnv', 'junts', 'coalicion_canaria', 'upn', 'pp', 'vox'];
+    orderB.forEach(function(pid) {
+      var p = db.parties.find(function(x) { return x.id === pid; });
+      if (p && ELECCIONES_29N_SEPARATE_DATA[pid]) {
+        var copy = Object.assign({}, p);
+        copy.seats = ELECCIONES_29N_SEPARATE_DATA[pid].seats;
+        copy.range = ELECCIONES_29N_SEPARATE_DATA[pid].range;
+        copy.votePct = ELECCIONES_29N_SEPARATE_DATA[pid].votePct;
+        copy.blockName = ELECCIONES_29N_SEPARATE_DATA[pid].blockName;
+        parties.push(copy);
+      }
+    });
+  }
+
+  // Sort from left to right on compass for hemiciclo positioning
+  parties.sort(function(a, b) { return a.position.x - b.position.x; });
+
+  var totalSeats = 350;
+  if (centerNum) centerNum.textContent = totalSeats;
+
+  // Calculate pact seats
+  var pactSeats = 0;
+  parties.forEach(function(p) {
+    if (visorPactParties.indexOf(p.id) !== -1) {
+      pactSeats += p.seats;
+    }
+  });
+
+  if (tally) tally.textContent = pactSeats + ' / 350 escaños';
+  if (fill) {
+    var pct = Math.min(100, Math.max(0, (pactSeats / totalSeats) * 100));
+    fill.style.width = pct + '%';
+    if (pactSeats >= 176) {
+      fill.style.background = 'linear-gradient(90deg, #1976D2, #43A047)';
+    } else {
+      fill.style.background = 'linear-gradient(90deg, #1976D2, #8E24AA)';
+    }
+  }
+
+  if (status) {
+    if (pactSeats >= 176) {
+      status.className = 'pactometro-status success';
+      status.textContent = '🟢 ¡MAYORÍA ABSOLUTA! (' + pactSeats + ' / 176) · Margen: +' + (pactSeats - 176) + ' escaños';
+    } else if (pactSeats > 0) {
+      status.className = 'pactometro-status';
+      status.textContent = '🟡 MAYORÍA SIMPLE (' + pactSeats + ' / 176) · Faltan ' + (176 - pactSeats) + ' para la investidura';
+    } else {
+      status.className = 'pactometro-status';
+      status.textContent = 'Selecciona partidos para simular pactos de investidura';
+    }
+  }
+
+  // Render SVG Hemiciclo
+  var currentAngle = Math.PI;
+  var radius = 105;
+  var thickness = 42;
+  var ns = 'http://www.w3.org/2000/svg';
+
+  parties.forEach(function(p) {
+    var angleSpan = (p.seats / totalSeats) * Math.PI;
+    var nextAngle = currentAngle - angleSpan;
+
+    var x1 = Math.cos(currentAngle) * radius;
+    var y1 = -Math.sin(currentAngle) * radius;
+    var x2 = Math.cos(nextAngle) * radius;
+    var y2 = -Math.sin(nextAngle) * radius;
+
+    var ix1 = Math.cos(currentAngle) * (radius - thickness);
+    var iy1 = -Math.sin(currentAngle) * (radius - thickness);
+    var ix2 = Math.cos(nextAngle) * (radius - thickness);
+    var iy2 = -Math.sin(nextAngle) * (radius - thickness);
+
+    var largeArc = angleSpan > Math.PI ? 1 : 0;
+    var pathData = [
+      'M', x1, y1,
+      'A', radius, radius, 0, largeArc, 1, x2, y2,
+      'L', ix2, iy2,
+      'A', radius - thickness, radius - thickness, 0, largeArc, 0, ix1, iy1,
+      'Z'
+    ].join(' ');
+
+    var isInPact = visorPactParties.indexOf(p.id) !== -1;
+    var path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', pathData);
+    path.setAttribute('fill', isInPact ? p.color : p.color + '44');
+    path.setAttribute('stroke', isInPact ? '#ffffff' : '#0a0b12');
+    path.setAttribute('stroke-width', isInPact ? '1.5' : '0.8');
+    path.style.cursor = 'pointer';
+    path.style.transition = 'all 0.2s ease';
+
+    var titleEl = document.createElementNS(ns, 'title');
+    titleEl.textContent = (p.name || p.acronym) + ': ' + p.seats + ' escaños (' + (isInPact ? 'EN EL PACTO' : 'Fuera del pacto') + ')';
+    path.appendChild(titleEl);
+
+    (function(pid) {
+      path.addEventListener('click', function() {
+        togglePactParty(pid);
+      });
+    })(p.id);
+
+    svg.appendChild(path);
+
+    // Mid logo or acronym badge if angle is large enough
+    if (angleSpan >= 0.16) {
+      var midAngle = (currentAngle + nextAngle) / 2;
+      var logoRadius = radius - (thickness * 0.5);
+      var lx = Math.cos(midAngle) * logoRadius;
+      var ly = -Math.sin(midAngle) * logoRadius;
+      var logoUrl = p.logo_url || getPartyLogoUrl(p.id);
+
+      if (logoUrl) {
+        var size = Math.max(14, Math.min(22, angleSpan * 32));
+        var logoW = Math.round(size * 1.35);
+        var logoH = Math.round(size * 0.88);
+
+        var logoBg = document.createElementNS(ns, 'rect');
+        logoBg.setAttribute('x', lx - (logoW / 2));
+        logoBg.setAttribute('y', ly - (logoH / 2));
+        logoBg.setAttribute('width', logoW);
+        logoBg.setAttribute('height', logoH);
+        logoBg.setAttribute('rx', '3');
+        logoBg.setAttribute('fill', 'rgba(255,255,255,0.95)');
+        logoBg.setAttribute('pointer-events', 'none');
+        svg.appendChild(logoBg);
+
+        var logo = document.createElementNS(ns, 'image');
+        logo.setAttribute('href', getSafeLogoUrl(logoUrl));
+        logo.setAttributeNS('http://www.w3.org/1999/xlink', 'href', getSafeLogoUrl(logoUrl));
+        logo.setAttribute('x', lx - (logoW / 2) + 1);
+        logo.setAttribute('y', ly - (logoH / 2) + 1);
+        logo.setAttribute('width', logoW - 2);
+        logo.setAttribute('height', logoH - 2);
+        logo.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        logo.setAttribute('pointer-events', 'none');
+        svg.appendChild(logo);
+      } else {
+        // Fallback for parties without logo (e.g. CIzq)
+        var txtW = 30;
+        var txtH = 15;
+        var txtBg = document.createElementNS(ns, 'rect');
+        txtBg.setAttribute('x', lx - (txtW / 2));
+        txtBg.setAttribute('y', ly - (txtH / 2));
+        txtBg.setAttribute('width', txtW);
+        txtBg.setAttribute('height', txtH);
+        txtBg.setAttribute('rx', '3');
+        txtBg.setAttribute('fill', '#ffffff');
+        txtBg.setAttribute('pointer-events', 'none');
+        svg.appendChild(txtBg);
+
+        var textEl = document.createElementNS(ns, 'text');
+        textEl.setAttribute('x', lx);
+        textEl.setAttribute('y', ly + 3.8);
+        textEl.setAttribute('text-anchor', 'middle');
+        textEl.setAttribute('font-family', "'IBM Plex Mono', monospace");
+        textEl.setAttribute('font-size', '9.5');
+        textEl.setAttribute('font-weight', '800');
+        textEl.setAttribute('fill', p.color || '#8E24AA');
+        textEl.setAttribute('pointer-events', 'none');
+        textEl.textContent = p.acronym || 'CIzq';
+        svg.appendChild(textEl);
+      }
+    }
+
+    currentAngle = nextAngle;
+  });
+
+  // Draw 176 Majority line (center perpendicular: angle = PI / 2, x = 0)
+  var majLine = document.createElementNS(ns, 'line');
+  majLine.setAttribute('x1', '0');
+  majLine.setAttribute('y1', String(-radius - 8));
+  majLine.setAttribute('x2', '0');
+  majLine.setAttribute('y2', String(-(radius - thickness) + 4));
+  majLine.setAttribute('stroke', '#ffcc00');
+  majLine.setAttribute('stroke-width', '2.5');
+  majLine.setAttribute('stroke-dasharray', '3 2');
+  svg.appendChild(majLine);
+
+  // Render party chips
+  if (chipsWrap) {
+    parties.forEach(function(p) {
+      var inPact = visorPactParties.indexOf(p.id) !== -1;
+      var chip = document.createElement('div');
+      chip.className = 'visor-chip' + (inPact ? ' in-pact' : '');
+      chip.style.borderColor = inPact ? p.color : 'rgba(255,255,255,0.12)';
+      if (inPact) chip.style.background = p.color + '26';
+
+      var dot = document.createElement('div');
+      dot.className = 'visor-chip-dot';
+      dot.style.background = p.color;
+
+      var name = document.createElement('span');
+      name.className = 'visor-chip-name';
+      name.textContent = p.acronym || p.name;
+
+      var seats = document.createElement('span');
+      seats.className = 'visor-chip-seats';
+      seats.textContent = p.seats + ' esc.';
+      seats.style.color = inPact ? '#fff' : '#8b92a5';
+
+      chip.appendChild(dot);
+      chip.appendChild(name);
+      chip.appendChild(seats);
+
+      chip.addEventListener('click', function() {
+        togglePactParty(p.id);
+      });
+
+      chipsWrap.appendChild(chip);
+    });
+  }
+
+  // Render Ranking Table
+  if (tableBody) {
+    parties.slice().sort(function(a, b) { return b.seats - a.seats; }).forEach(function(p) {
+      var inPact = visorPactParties.indexOf(p.id) !== -1;
+      var tr = document.createElement('tr');
+
+      var tdParty = document.createElement('td');
+      var partyCell = document.createElement('div');
+      partyCell.className = 'visor-table-party-cell';
+
+      var dot = document.createElement('div');
+      dot.className = 'visor-chip-dot';
+      dot.style.background = p.color;
+
+      var nameText = document.createElement('span');
+      nameText.textContent = (p.name || p.acronym) + (p.acronym ? ' (' + p.acronym + ')' : '');
+
+      partyCell.appendChild(dot);
+      partyCell.appendChild(nameText);
+      tdParty.appendChild(partyCell);
+
+      var tdBlock = document.createElement('td');
+      tdBlock.textContent = p.blockName || '-';
+
+      var tdSeats = document.createElement('td');
+      tdSeats.className = 'visor-table-seats';
+      tdSeats.textContent = p.seats;
+
+      var tdDiff = document.createElement('td');
+      var comp = getPartySeatComparison(p.id, true);
+      if (comp) {
+        var diffPill = document.createElement('span');
+        diffPill.className = 'visor-diff-pill ' + comp.diffClass;
+        diffPill.textContent = comp.diffSign;
+        diffPill.title = '2024: ' + comp.baselineSeats + ' esc. ➔ 29-N: ' + comp.targetSeats + ' esc.' + (comp.note ? ' (' + comp.note + ')' : '');
+        tdDiff.appendChild(diffPill);
+      } else {
+        tdDiff.textContent = '-';
+      }
+
+      var tdRange = document.createElement('td');
+      tdRange.textContent = p.range || '-';
+
+      var tdVote = document.createElement('td');
+      tdVote.textContent = p.votePct || '-';
+
+      var tdPact = document.createElement('td');
+      var pactBtn = document.createElement('button');
+      pactBtn.className = 'pact-btn' + (inPact ? ' pact-btn-der' : '');
+      pactBtn.textContent = inPact ? '✓ En el pacto' : '+ Añadir';
+      pactBtn.addEventListener('click', function() {
+        togglePactParty(p.id);
+      });
+      tdPact.appendChild(pactBtn);
+
+      tr.appendChild(tdParty);
+      tr.appendChild(tdBlock);
+      tr.appendChild(tdSeats);
+      tr.appendChild(tdDiff);
+      tr.appendChild(tdRange);
+      tr.appendChild(tdVote);
+      tr.appendChild(tdPact);
+
+      tableBody.appendChild(tr);
+    });
+  }
+}
+
+// Close visor on outside click
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('visorModal');
+  if (modal && e.target === modal) closeVisorEscanos();
+});
+
+// Close visor on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeVisorEscanos();
+  }
+});
 
 loadData();

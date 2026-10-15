@@ -2,7 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0c10" />
   <title>Test de Afinidad Politica</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -548,6 +551,54 @@
     var DB_URL = 'database.json';
     var db = null;
 
+    var JOKE_PARTY_IDS = ['capitan_per', 'pfc_cub'];
+    var _partidosFalsos = false;
+
+    function arePartidosFalsosEnabled() {
+      return _partidosFalsos;
+    }
+
+    function isJokeParty(party) {
+      if (!party) return false;
+      var pid = String(party.id || '').toLowerCase();
+      if (JOKE_PARTY_IDS.indexOf(pid) !== -1) return true;
+      if (party.PartidosFalsos === true || party.PartidosFalsos === 'true') return true;
+      if (party.es_broma === true || party.es_falso === true) return true;
+      return false;
+    }
+
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('PartidosFalsos') === 'true') {
+        _partidosFalsos = true;
+      }
+    } catch(e) {}
+
+    function bindPartidosFalsosProperty(targetObj) {
+      if (!targetObj || typeof targetObj !== 'object') return;
+      try {
+        Object.defineProperty(targetObj, 'PartidosFalsos', {
+          configurable: true,
+          enumerable: true,
+          get: function() {
+            return _partidosFalsos;
+          },
+          set: function(val) {
+            _partidosFalsos = Boolean(val && val !== 'false');
+            try {
+              if (typeof localStorage !== 'undefined') {
+                localStorage.setItem('PartidosFalsos', _partidosFalsos ? 'true' : 'false');
+              }
+            } catch(e) {}
+            var point = document.getElementById('mapPoint');
+            if (point && point.style.display === 'block') {
+              handleCalculate();
+            }
+          }
+        });
+      } catch(e) {}
+    }
+    bindPartidosFalsosProperty(window);
+
     var REP2_IDS = [
       'ceda_esp', 'ceda', 're_esp', 're', 'ct_30s_esp', 'ct_30s', 'ctc_30s', 'ctc_30s_esp',
       'fe_jons_30s', 'fe_jons_esp', 'dlr_esp', 'dlr', 'prr_esp', 'prr', 'ir_esp', 'ir',
@@ -791,6 +842,7 @@
       if (!db || !db.parties) return [];
       var era = document.getElementById('eraSelect').value;
       var list = db.parties.filter(function(p) {
+        if (!arePartidosFalsosEnabled() && isJokeParty(p)) return false;
         if (p.region !== region) return false;
         if (region === 'esp') {
           if (era === 'actuales') return HIST_IDS.indexOf(p.id) === -1;
@@ -904,6 +956,12 @@
         .then(function(res) { return res.json(); })
         .then(function(data) {
           db = data;
+          window.db = db;
+          if (db.PartidosFalsos === true || db.PartidosFalsos === 'true' || (db.meta && (db.meta.PartidosFalsos === true || db.meta.PartidosFalsos === 'true'))) {
+            _partidosFalsos = true;
+          }
+          bindPartidosFalsosProperty(db);
+          if (db.meta) bindPartidosFalsosProperty(db.meta);
           buildRegionOptions();
         })
         .catch(function() {

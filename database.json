@@ -1,8 +1,10 @@
 {
+  "PartidosFalsos": false,
   "meta": {
     "title": "Mapa Político de España",
     "description": "Base de datos de partidos políticos españoles con posicionamiento ideológico",
     "updated": "2026",
+    "PartidosFalsos": false,
     "axes": {
       "x": {
         "min": -1,
@@ -715,6 +717,79 @@
         "territorial": "Rechazo total a las asimetrías territoriales y a los pactos con nacionalismos; defensa del Estado de Derecho.",
         "exterior": "Fuerte vocación europeísta y atlantista.",
         "medioambiente": "Transición ecológica pragmática basada en la tecnología y no en el decrecimiento."
+      },
+      "region": "esp"
+    },
+    {
+      "id": "democracia_21",
+      "name": "Democracia 21",
+      "acronym": "D21",
+      "founded": 2026,
+      "color": "#FFE800",
+      "color_secondary": "#111215",
+      "logo_url": "https://democracia21.es/images/compartir.jpg",
+      "position": {
+        "x": 0.10,
+        "y": -0.45
+      },
+      "leader": "Miriam González Durántez",
+      "leader_img": "https://upload.wikimedia.org/wikipedia/commons/3/38/2024_04_22_-_Miriam_Gonz%C3%A1lez_%28cropped%29.jpg",
+      "ideology": [
+        "Centrismo",
+        "Socioliberalismo",
+        "Regeneración democrática",
+        "Europeísmo"
+      ],
+      "seats_congress": 0,
+      "website": "https://democracia21.es",
+      "description": "Partido centrista y reformista fundado por la abogada Miriam González Durántez. Centrado en la regeneración democrática, despolitización institucional, modernización económica y superación de la polarización de bloques.",
+      "programa": {
+        "economia": "Alivio fiscal a clases medias y jóvenes, apoyo al emprendimiento y autónomos, simplificación burocrática y modernización productiva.",
+        "social": "Acceso a la vivienda asequible, refuerzo de los servicios públicos esenciales, conciliación y protección del talento joven.",
+        "territorial": "Descentralización eficiente, cohesión territorial e igualdad de oportunidades en todas las autonomías dentro de la Constitución.",
+        "exterior": "Europeísmo activo, integración supranacional, multilateralismo y libre comercio basado en reglas claras.",
+        "medioambiente": "Transición ecológica sensata compatible con la competitividad y la innovación tecnológica."
+      },
+      "region": "esp"
+    },
+    {
+      "id": "coalicion_izquierdas",
+      "name": "Coalición de Izquierdas (Sumar + Podemos + ERC + BNG + Bildu)",
+      "acronym": "CIzq",
+      "founded": 2026,
+      "color": "#8E24AA",
+      "color_secondary": "#E91E63",
+      "logo_url": "",
+      "position": {
+        "x": -0.65,
+        "y": 0.52
+      },
+      "leader": "Mesa de Coordinación Unitaria de Izquierdas",
+      "ideology": [
+        "Frente Amplio",
+        "Progresismo",
+        "Soberanismo de Izquierdas",
+        "Ecologismo",
+        "Justicia Social",
+        "Plurinacionalidad",
+        "Comunitarismo"
+      ],
+      "seats_congress": 0,
+      "website": "https://movimientosumar.es",
+      "description": "Coalición electoral unitaria de fuerzas de izquierda transformadora, progresista y soberanista para las elecciones 29-N. Integra a Sumar, Podemos, Esquerra Republicana de Catalunya (ERC), Bloque Nacionalista Galego (BNG), EH Bildu y confluencias territoriales, maximizando su representación ante la ley D'Hondt.",
+      "members": [
+        "sumar",
+        "podemos",
+        "erc",
+        "bildu",
+        "bng"
+      ],
+      "programa": {
+        "economia": "Justicia fiscal progresiva sobre grandes patrimonios y banca, control público de precios de bienes básicos y alquileres, impulso de empresa pública de energía y blindaje salarial.",
+        "social": "Parque público de vivienda en alquiler asequible, blindaje constitucional de sanidad y educación 100% públicas, reducción de jornada a 32h y permiso parental universal.",
+        "territorial": "Reconocimiento de la plurinacionalidad del Estado, amnistía política, derecho a decidir en marcos acordados y blindaje de las lenguas cooficiales.",
+        "exterior": "Paz internacional, fin del comercio armamentístico en zonas de conflicto, defensa del derecho internacional y solidaridad activa.",
+        "medioambiente": "Transición ecológica acelerada y justa, moratoria a macrogranjas, cierre progresivo de nucleares y protección de biodiversidad."
       },
       "region": "esp"
     },
@@ -5900,7 +5975,10 @@
         "exterior": "Aislacionismo extremo centrado exclusivamente en la figura heroica nacional.",
         "medioambiente": "Desplantar toda la vegetación del Perú para transformarlo en un cerro gigante absoluto."
       },
-      "region": "per"
+      "region": "per",
+      "PartidosFalsos": true,
+      "es_broma": true,
+      "es_falso": true
     },
     {
       "id": "pm_per",
@@ -7293,8 +7371,11 @@
         "exterior": "Nacionalismo político y rechazo de marcos supranacionales.",
         "medioambiente": "Política ambiental subordinada a objetivos nacionales."
       },
-      "region": "cub"
-      },
+      "region": "cub",
+      "PartidosFalsos": true,
+      "es_broma": true,
+      "es_falso": true
+    },
     {
   "id": "nsm_usa",
   "name": "Movimiento Nacional Socialista",

@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0c10" />
   <title>Mapa de política de España</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -73,13 +77,15 @@
         <span>Cuba</span>
       </div>
     </div>
-    <div class="legend">
-      <div class="legend-item"><div class="legend-dot" style="background:var(--q-tl-accent)"></div><span>Izq. Com.</span><span class="legend-full">Izq. Comunitarista</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--q-tr-accent)"></div><span>Der. Com.</span><span class="legend-full">Der. Comunitarista</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--q-bl-accent)"></div><span>Izq. Ind.</span><span class="legend-full">Izq. Individualista</span></div>
-      <div class="legend-item"><div class="legend-dot" style="background:var(--q-br-accent)"></div><span>Der. Ind.</span><span class="legend-full">Der. Individualista</span></div>
+    <div class="header-subrow">
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--q-tl-accent)"></div><span>Izq. Com.</span><span class="legend-full">Izq. Comunitarista</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--q-tr-accent)"></div><span>Der. Com.</span><span class="legend-full">Der. Comunitarista</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--q-bl-accent)"></div><span>Izq. Ind.</span><span class="legend-full">Izq. Individualista</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--q-br-accent)"></div><span>Der. Ind.</span><span class="legend-full">Der. Individualista</span></div>
+      </div>
+      <a class="test-link" href="test.html">Hacer test de afinidad</a>
     </div>
-    <a class="test-link" href="test.html">Hacer test de afinidad</a>
   </div>
 </header>
 
@@ -88,6 +94,12 @@
     
     <!-- Toolbar Lateral -->
     <div class="map-toolbar-side" id="filterGroup">
+      <button class="side-btn filter-btn elections-btn" id="btn29N" onclick="setFilter('29n')" title="Elecciones 29-N (Previsión de encuestas)" style="display:flex;">
+        🗳️ ELECCIONES 29-N
+      </button>
+      <button class="side-btn filter-btn visor-btn" id="btnVisor" onclick="openVisorEscanos()" title="Visor de Escaños y Pactómetro 29-N" style="display:none;">
+        📊 VISOR DE ESCAÑOS
+      </button>
       <button class="side-btn filter-btn" id="btnAll" onclick="setFilter('all')" title="Ver todos" style="display:flex;">
         TODOS
       </button>
@@ -187,7 +199,10 @@
         <img id="pLeaderImg" src="" alt="" style="display:none;" crossorigin="anonymous" />
       </div>
       <div class="panel-header">
-        <div class="panel-logo"><img id="pLogo" src="" alt="" onerror="this.parentElement.classList.add('logo-err')" crossorigin="anonymous" /></div>
+        <div class="panel-logo">
+          <img id="pLogo" src="" alt="" onerror="this.parentElement.classList.add('logo-err')" crossorigin="anonymous" />
+          <span id="pLogoText" class="panel-logo-text" style="display:none;"></span>
+        </div>
         <div class="panel-header-text">
           <div class="panel-acronym" id="pAcronym"></div>
           <div class="panel-name" id="pName"></div>
@@ -207,6 +222,7 @@
             <div class="stat-label">Fundación</div>
           </div>
         </div>
+        <div id="panel29NCard" style="display:none;"></div>
         <div class="position-bar" id="positionBars"></div>
         <div class="ideology-tags" id="ideologyTags"></div>
         <p class="panel-desc" id="pDesc"></p>
@@ -254,6 +270,9 @@
       </div>
       <button class="chart-close-btn" onclick="closeParliament()">✕</button>
     </div>
+
+    <div class="parliament-click-hint" id="parliamentClickHint">💡 Haz clic en cualquier fuerza política para ver su comparativa y evolución de escaños (+ / -) con el año actual</div>
+
     <div class="chart-canvas-wrap" style="position: relative; height: 320px; display:flex; justify-content:center; align-items:flex-end; padding-bottom: 20px;">
        <svg id="parliamentSvg" width="100%" height="100%" viewBox="-120 -120 240 120" style="overflow:visible;"></svg>
        <div id="parliamentCenterText" style="position:absolute; bottom: 20px; left:50%; transform:translateX(-50%); text-align:center;">
@@ -261,6 +280,35 @@
           <div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Escaños</div>
        </div>
     </div>
+
+    <!-- Comparison Card shown on clicking any party -->
+    <div class="parliament-comparison-card" id="parliamentComparisonCard" style="display:none;">
+      <div class="pcc-party-header">
+        <div class="pcc-badge" id="pccBadge"></div>
+        <div class="pcc-meta">
+          <div class="pcc-name" id="pccName">VOX</div>
+          <div class="pcc-sub" id="pccSub">Bloque Derecha · 18.2% voto</div>
+        </div>
+        <button type="button" class="pcc-close-btn" onclick="clearParliamentComparison()" title="Restablecer vista general">✕</button>
+      </div>
+      <div class="pcc-stats-grid">
+        <div class="pcc-stat-box">
+          <span class="pcc-stat-title" id="pccBaselineLabel">Año actual (2024)</span>
+          <span class="pcc-stat-seats" id="pccBaselineSeats">33 esc.</span>
+        </div>
+        <div class="pcc-stat-arrow">➔</div>
+        <div class="pcc-stat-box">
+          <span class="pcc-stat-title" id="pccTargetLabel">Proyección 29-N</span>
+          <span class="pcc-stat-seats highlight" id="pccTargetSeats">64 esc.</span>
+        </div>
+        <div class="pcc-stat-box diff-box" id="pccDiffBox">
+          <span class="pcc-stat-title">Evolución</span>
+          <span class="pcc-diff-badge" id="pccDiffBadge">+31</span>
+        </div>
+      </div>
+      <div class="pcc-note" id="pccNote" style="display:none;"></div>
+    </div>
+
     <div class="chart-legend" id="parliamentLegend" style="justify-content: center; flex-wrap: wrap;"></div>
   </div>
 </div>
@@ -297,6 +345,106 @@
        </div>
      </div>
     </div>
+  </div>
+</div>
+
+<!-- Visor de Escaños y Pactómetro 29-N Modal -->
+<div class="chart-modal" id="visorModal">
+  <div class="chart-modal-inner visor-modal-inner">
+    <div class="chart-modal-header visor-header">
+      <div>
+        <h2>📊 Visor de Escaños · Elecciones 29-N</h2>
+        <p class="chart-subtitle" id="visorSubtitle">Previsión electoral (350 escaños) · Mayoría absoluta en 176 · Media de encuestas públicas</p>
+      </div>
+      <button class="chart-close-btn" onclick="closeVisorEscanos()">✕</button>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="visor-mode-switch">
+      <button class="visor-tab-btn active" id="visorTabCoalition" onclick="setVisorCoalitionMode(true)">
+        🤝 Con Coalición de Izquierdas (CIzq)
+      </button>
+      <button class="visor-tab-btn" id="visorTabSeparate" onclick="setVisorCoalitionMode(false)">
+        🏛️ Listas de Izquierda por Separado
+      </button>
+    </div>
+
+    <!-- Pact Simulator Bar (Pactómetro) -->
+    <div class="pactometro-box">
+      <div class="pactometro-header">
+        <div class="pactometro-title">
+          <span>SIMULADOR DE PACTOS & MAYORÍAS</span>
+          <span class="pactometro-tally" id="pactTally">0 / 350 escaños</span>
+        </div>
+        <div class="pactometro-status" id="pactStatus">Selecciona partidos para simular investidura</div>
+      </div>
+      <div class="pactometro-track">
+        <div class="pactometro-fill" id="pactFill" style="width: 0%;"></div>
+        <div class="pactometro-target" title="Mayoría absoluta: 176 escaños">
+          <div class="pact-target-line"></div>
+          <span class="pact-target-label">176 Mayoría</span>
+        </div>
+      </div>
+      <div class="pact-presets">
+        <span class="pact-presets-label">Pactos directos:</span>
+        <button class="pact-btn pact-btn-der" onclick="applyPactPreset('derecha')">🔵 Bloque Derecha (PP+VOX+UPN: 201)</button>
+        <button class="pact-btn pact-btn-izq" onclick="applyPactPreset('izquierda')">🔴 Progresista + Soberanistas (148)</button>
+        <button class="pact-btn pact-btn-izq-only" onclick="applyPactPreset('solo_izq')">🟣 Solo Izquierdas (PSOE + CIzq: 139)</button>
+        <button class="pact-btn pact-btn-reset" onclick="applyPactPreset('reset')">🔄 Limpiar</button>
+      </div>
+    </div>
+
+    <!-- Hemiciclo Visor -->
+    <div class="visor-canvas-wrap">
+      <svg id="visorSvg" width="100%" height="100%" viewBox="-125 -125 250 135" style="overflow:visible;"></svg>
+      <div class="visor-center-stat" id="visorCenterStat">
+        <div class="visor-center-number" id="visorCenterNumber">350</div>
+        <div class="visor-center-lbl">Diputados</div>
+      </div>
+      <div class="visor-majority-badge">Mayoría: 176</div>
+    </div>
+
+    <!-- Interactive Party Chips for Pact Selection -->
+    <div class="visor-chips-title">Haz clic en cualquier fuerza para sumarla o retirarla del pacto:</div>
+    <div class="visor-chips" id="visorChips"></div>
+
+    <!-- Left Coalition Highlight Panel -->
+    <div class="visor-coalition-banner" id="visorCoalitionBanner">
+      <div class="vcb-header">
+        <div class="vcb-title">🤝 Coalición de Izquierdas (CIzq) · 34 Escaños Proyectados</div>
+        <div class="vcb-badge">14.8% Voto Estimado</div>
+      </div>
+      <div class="vcb-desc">
+        Acuerdo histórico de confluencia unitaria entre <strong>Sumar</strong>, <strong>Podemos</strong>, <strong>ERC</strong>, <strong>EH Bildu</strong> y <strong>BNG</strong> para evitar la penalización de la ley D'Hondt en circunscripciones medianas y pequeñas. La unidad concentra restos electorales e incrementa su representación de 28 a <strong>34 escaños (+6 escaños netos)</strong>.
+      </div>
+      <div class="vcb-breakdown">
+        <div class="vcb-item"><span class="vcb-dot" style="background:#E4003A;"></span><strong>Sumar:</strong> 11 esc.</div>
+        <div class="vcb-item"><span class="vcb-dot" style="background:#FFCC00;"></span><strong>ERC:</strong> 8 esc.</div>
+        <div class="vcb-item"><span class="vcb-dot" style="background:#AACC00;"></span><strong>EH Bildu:</strong> 7 esc.</div>
+        <div class="vcb-item"><span class="vcb-dot" style="background:#9B6ED4;"></span><strong>Podemos:</strong> 4 esc.</div>
+        <div class="vcb-item"><span class="vcb-dot" style="background:#00A8E8;"></span><strong>BNG:</strong> 3 esc.</div>
+        <div class="vcb-item"><span class="vcb-dot" style="background:#8b92a5;"></span><strong>Otros / Ind.:</strong> 1 esc.</div>
+      </div>
+    </div>
+
+    <!-- Ranking Table -->
+    <div class="visor-table-wrap">
+      <table class="visor-table">
+        <thead>
+          <tr>
+            <th>Fuerza Política</th>
+            <th>Bloque</th>
+            <th>Escaños</th>
+            <th>Evolución vs Actual</th>
+            <th>Horquilla</th>
+            <th>% Voto</th>
+            <th>Pacto</th>
+          </tr>
+        </thead>
+        <tbody id="visorTableBody"></tbody>
+      </table>
+    </div>
+
   </div>
 </div>
 
