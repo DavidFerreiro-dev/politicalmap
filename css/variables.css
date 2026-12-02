@@ -1,0 +1,21 @@
+:root {
+  --bg: #0b0c10;
+  --bg-panel: rgba(15, 16, 24, 0.65);
+  --text: #e0e6ed;
+  --muted: #8b92a5;
+  --border: rgba(255, 255, 255, 0.08);
+  --primary: #64c8ff;
+
+  --q-tl: rgba(142, 68, 173, 0.04);
+  --q-tr: rgba(41, 128, 185, 0.04);
+  --q-bl: rgba(230, 126, 34, 0.04);
+  --q-br: rgba(241, 196, 15, 0.04);
+
+  --q-tl-accent: #9b59b6;
+  --q-tr-accent: #3498db;
+  --q-bl-accent: #e67e22;
+  --q-br-accent: #f1c40f;
+
+  --grid-lines: rgba(255, 255, 255, 0.03);
+  --axis-lines: rgba(255, 255, 255, 0.15);
+}

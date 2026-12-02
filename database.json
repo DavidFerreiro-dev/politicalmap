@@ -62,7 +62,7 @@
         "Democracia cristiana",
         "Europeísmo"
       ],
-      "seats_congress": 137,
+      "seats_congress": 132,
       "website": "https://www.pp.es",
       "description": "Principal partido de centro-derecha en España. Fundado en 1977, ha gobernado el país en varias legislaturas bajo líderes como José María Aznar y Mariano Rajoy.",
       "programa": {
@@ -93,7 +93,7 @@
         "Progresismo",
         "Europeísmo"
       ],
-      "seats_congress": 120,
+      "seats_congress": 116,
       "website": "https://www.psoe.es",
       "description": "El partido más antiguo de España en activo. Fundado en 1879, es la principal fuerza de centroizquierda y ha liderado gobiernos históricos como los de Felipe González y José Luis Rodríguez Zapatero.",
       "programa": {
@@ -124,7 +124,7 @@
         "Conservadurismo nacional",
         "Populismo de derecha"
       ],
-      "seats_congress": 33,
+      "seats_congress": 52,
       "website": "https://www.voxespana.es",
       "description": "Partido de derecha nacional-conservadora fundado en 2013. Surgió como escisión del PP y alcanzó representación parlamentaria en 2019, convirtiéndose en la tercera fuerza política del país.",
       "programa": {
@@ -156,7 +156,7 @@
         "Feminismo",
         "Progresismo"
       ],
-      "seats_congress": 31,
+      "seats_congress": 0,
       "website": "https://sumar.es",
       "description": "Coalición de izquierdas liderada por Yolanda Díaz, creada en 2022 para aglutinar a diversas fuerzas progresistas. Actúa como socio de gobierno del PSOE desde 2023.",
       "programa": {
@@ -180,14 +180,14 @@
         "x": -0.85,
         "y": 0.60
       },
-      "leader": "Ione Belarra",
-      "leader_img": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Ione_Belarra_2023.jpg",
+      "leader": "Irene Montero",
+      "leader_img": "https://img.rtve.es/n/17221416/?w=1600",
       "ideology": [
         "Izquierda radical",
         "Populismo de izquierda",
         "Anticapitalismo"
       ],
-      "seats_congress": 5,
+      "seats_congress": 0,
       "website": "https://podemos.info",
       "description": "Partido fundado en 2014 por Pablo Iglesias que transformó el panorama político español. Tras separarse de Sumar, concurre en solitario y mantiene posiciones más radicales.",
       "programa": {
@@ -196,6 +196,38 @@
         "territorial": "Derecho de autodeterminación, república federal y plurinacional.",
         "exterior": "Antimilitarismo, salida de la OTAN, solidaridad con Palestina y movimientos de liberación.",
         "medioambiente": "Emergencia climática, Green New Deal español, agroecología."
+      },
+      "region": "esp"
+    },
+    {
+      "id": "frente-amplio",
+      "name": "Frente Amplio",
+      "acronym": "FA",
+      "founded": 2026,
+      "color": "#E63946",
+      "color_secondary": "#B5E48C",
+      "logo_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Frente_AMPLIO.svg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original",
+      "position": {
+        "x": -0.68,
+        "y": 0.42
+      },
+      "leader": "Ada Colau",
+      "leader_img": "https://img.rtve.es/n/17325623/?w=1600",
+      "ideology": [
+        "Progresismo",
+        "Ecosocialismo",
+        "Laborismo",
+        "Feminismo"
+      ],
+      "seats_congress": 10,
+      "website": "https://frenteamplio.info",
+      "description": "Coalición electoral de izquierdas constituida en octubre de 2026 por Movimiento Sumar, Izquierda Unida, Más Madrid y Catalunya en Comú tras el proceso 'Un paso al frente', con Ada Colau como candidata a la presidencia.",
+      "programa": {
+        "economia": "Reforma fiscal progresiva, reducción de la jornada laboral, refuerzo de los servicios públicos y regulación de precios básicos.",
+        "social": "Políticas feministas, ampliación de derechos LGTBIQ+, blindaje del Estado del bienestar y parque público de vivienda en alquiler.",
+        "territorial": "Modelo federal y plurinacional basado en el diálogo territorial y el refuerzo del autogobierno.",
+        "exterior": "Europeísmo social, defensa del multilateralismo, derechos humanos y paz en conflictos internacionales.",
+        "medioambiente": "Transición ecológica justa, descarbonización acelerada, energías renovables y movilidad sostenible."
       },
       "region": "esp"
     },
@@ -218,7 +250,7 @@
         "Socialdemocracia",
         "Republicanismo"
       ],
-      "seats_congress": 7,
+      "seats_congress": 11,
       "website": "https://www.esquerra.cat",
       "description": "Histórico partido republicano e independentista catalán fundado en 1931. Defiende la creación de una república catalana independiente desde posiciones de centroizquierda.",
       "programa": {
@@ -249,7 +281,7 @@
         "Liberalismo conservador",
         "Democracia cristiana"
       ],
-      "seats_congress": 7,
+      "seats_congress": 5,
       "website": "https://junts.cat",
       "description": "Partido independentista catalán de centroderecha fundado en 2020, heredero del PDeCat. Liderado desde el exilio por Carles Puigdemont, ejerce una influencia determinante en el Congreso.",
       "programa": {
@@ -280,7 +312,7 @@
         "Democracia cristiana",
         "Autonomismo"
       ],
-      "seats_congress": 5,
+      "seats_congress": 3,
       "website": "https://www.eaj-pnv.eus",
       "description": "El partido más antiguo del País Vasco, fundado en 1895 por Sabino Arana. Partido hegemónico en Euskadi, defiende la ampliación del autogobierno desde posiciones de centroderecha.",
       "programa": {
@@ -311,7 +343,7 @@
         "Izquierda independentista vasca",
         "Ecosocialismo"
       ],
-      "seats_congress": 6,
+      "seats_congress": 7,
       "website": "https://ehbildu.eus",
       "description": "Coalición de izquierda abertzale fundada en 2012, que aglutina a diversas organizaciones del independentismo de izquierdas vasco y navarro.",
       "programa": {
@@ -342,7 +374,7 @@
         "Izquierda",
         "Ecosocialismo"
       ],
-      "seats_congress": 1,
+      "seats_congress": 3,
       "website": "https://www.bng.gal",
       "description": "Principal fuerza del nacionalismo gallego de izquierdas, fundada en 1982. Ha experimentado un notable crecimiento bajo el liderazgo de Ana Pontón.",
       "programa": {
@@ -372,7 +404,7 @@
         "Autonomismo",
         "Centroderecha"
       ],
-      "seats_congress": 4,
+      "seats_congress": 2,
       "website": "https://www.coalicioncanaria.org",
       "description": "Principal partido regionalista de las Islas Canarias. Fundado en 1993, defiende los intereses del archipiélago dentro del Estado español desde posiciones de centro.",
       "programa": {
@@ -465,7 +497,7 @@
         "Populismo de derecha",
         "Anticorrupción"
       ],
-      "seats_congress": 3,
+      "seats_congress": 0,
       "website": "https://www.seacabolafiesta.com",
       "description": "Agrupación de electores impulsada por el analista Alvise Pérez. Crítica con los partidos tradicionales y centrada en denunciar la corrupción institucional.",
       "programa": {
@@ -484,7 +516,7 @@
       "founded": 2018,
       "color": "#D32F2F",
       "color_secondary": "#E57373",
-      "logo_url": "https://frenteobrero.es/wp-content/uploads/2025/10/Logo-circular-blanco.png",
+      "logo_url": "https://frenteobrero.es/images/marca/logo-blanco.png",
       "position": {
         "x": -0.90,
         "y": 0.85
@@ -527,7 +559,7 @@
         "Ecosocialismo",
         "Republicanismo"
       ],
-      "seats_congress": 5,
+      "seats_congress": 0,
       "website": "https://izquierdaunida.org",
       "description": "Formación política y social de izquierdas, tradicionalmente el principal referente del comunismo y anticapitalismo en España antes del surgimiento de Podemos.",
       "programa": {
@@ -749,47 +781,6 @@
         "territorial": "Descentralización eficiente, cohesión territorial e igualdad de oportunidades en todas las autonomías dentro de la Constitución.",
         "exterior": "Europeísmo activo, integración supranacional, multilateralismo y libre comercio basado en reglas claras.",
         "medioambiente": "Transición ecológica sensata compatible con la competitividad y la innovación tecnológica."
-      },
-      "region": "esp"
-    },
-    {
-      "id": "coalicion_izquierdas",
-      "name": "Coalición de Izquierdas (Sumar + Podemos + ERC + BNG + Bildu)",
-      "acronym": "CIzq",
-      "founded": 2026,
-      "color": "#8E24AA",
-      "color_secondary": "#E91E63",
-      "logo_url": "",
-      "position": {
-        "x": -0.65,
-        "y": 0.52
-      },
-      "leader": "Mesa de Coordinación Unitaria de Izquierdas",
-      "ideology": [
-        "Frente Amplio",
-        "Progresismo",
-        "Soberanismo de Izquierdas",
-        "Ecologismo",
-        "Justicia Social",
-        "Plurinacionalidad",
-        "Comunitarismo"
-      ],
-      "seats_congress": 0,
-      "website": "https://movimientosumar.es",
-      "description": "Coalición electoral unitaria de fuerzas de izquierda transformadora, progresista y soberanista para las elecciones 29-N. Integra a Sumar, Podemos, Esquerra Republicana de Catalunya (ERC), Bloque Nacionalista Galego (BNG), EH Bildu y confluencias territoriales, maximizando su representación ante la ley D'Hondt.",
-      "members": [
-        "sumar",
-        "podemos",
-        "erc",
-        "bildu",
-        "bng"
-      ],
-      "programa": {
-        "economia": "Justicia fiscal progresiva sobre grandes patrimonios y banca, control público de precios de bienes básicos y alquileres, impulso de empresa pública de energía y blindaje salarial.",
-        "social": "Parque público de vivienda en alquiler asequible, blindaje constitucional de sanidad y educación 100% públicas, reducción de jornada a 32h y permiso parental universal.",
-        "territorial": "Reconocimiento de la plurinacionalidad del Estado, amnistía política, derecho a decidir en marcos acordados y blindaje de las lenguas cooficiales.",
-        "exterior": "Paz internacional, fin del comercio armamentístico en zonas de conflicto, defensa del derecho internacional y solidaridad activa.",
-        "medioambiente": "Transición ecológica acelerada y justa, moratoria a macrogranjas, cierre progresivo de nucleares y protección de biodiversidad."
       },
       "region": "esp"
     },
@@ -1098,7 +1089,7 @@
         "y": 0.70
       },
       "leader": "Jordan Bardella",
-      "leader_img":"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/1721231397060_20240717_EP-170912A_DLL_199.jpg/250px-1721231397060_20240717_EP-170912A_DLL_199.jpg",
+      "leader_img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/1721231397060_20240717_EP-170912A_DLL_199.jpg/250px-1721231397060_20240717_EP-170912A_DLL_199.jpg",
       "ideology": [
         "Nacionalismo",
         "Populismo de derecha",
@@ -1577,7 +1568,7 @@
         "Independentismo",
         "Asambleísmo"
       ],
-      "seats_congress": 4,
+      "seats_congress": 0,
       "website": "https://cup.cat",
       "description": "Partido independentista catalán de extrema izquierda, anticapitalista y de estructura asamblearia. Más a la izquierda que ERC y EH Bildu.",
       "programa": {
@@ -1697,7 +1688,7 @@
         "Conservadurismo",
         "Liberalismo moderado"
       ],
-      "seats_congress": 2,
+      "seats_congress": 0,
       "website": "https://foroasturias.es",
       "description": "Partido regionalista asturiano de centro-derecha, defensor de los intereses asturianos desde una óptica conservadora. Se sitúa entre el PP y Coalición Canaria.",
       "programa": {
@@ -1727,7 +1718,7 @@
         "Transversalismo",
         "Comunitarismo local"
       ],
-      "seats_congress": 1,
+      "seats_congress": 0,
       "website": "https://teruelexiste.info",
       "description": "Movimiento transversal (ni izquierda ni derecha) surgido para combatir la despoblación y el abandono institucional de la España vaciada. Su razón de ser es la intervención del Estado para proteger a sus comunidades.",
       "programa": {
@@ -1757,7 +1748,7 @@
         "Centrismo",
         "Pragmatismo"
       ],
-      "seats_congress": 1,
+      "seats_congress": 0,
       "website": "https://prc.es",
       "description": "Partido regionalista de Cantabria de perfil centrista y pragmático. Cercano a Coalición Canaria en el espectro ideológico, defiende los intereses cántabros desde una postura moderada.",
       "programa": {
@@ -1806,7 +1797,7 @@
       "founded": 2022,
       "color": "#784212",
       "color_secondary": "#A04000",
-      "logo_url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Iustitia_Europa.png",
+      "logo_url": "https://iustitiaeuropa.es/img/logoFB.png?v=2",
       "position": {
         "x": 0.65,
         "y": -0.75
@@ -2057,7 +2048,7 @@
         "Ecologismo",
         "Centroizquierda"
       ],
-      "seats_congress": 4,
+      "seats_congress": 3,
       "website": "https://compromis.net",
       "description": "Coalición valencianista de centroizquierda que aglutina al ecosocialismo, el feminismo y la defensa de la identidad valenciana. Surgida de la confluencia de Bloc, Iniciativa y Els Verds, defiende el autogobierno valenciano y la cohesión social desde posiciones progresistas.",
       "programa": {
@@ -2087,7 +2078,7 @@
         "Feminismo",
         "Ecologismo"
       ],
-      "seats_congress": 0,
+      "seats_congress": 4,
       "website": "https://adelanteandalucia.net",
       "description": "Coalición de izquierda andaluza surgida de la ruptura con Podemos e IU, liderada por Teresa Rodríguez. Reivindica la identidad andaluza desde la izquierda, combinando el andalucismo histórico con el feminismo, la lucha contra la desigualdad social y la defensa del medioambiente.",
       "programa": {
@@ -2117,7 +2108,7 @@
         "Centroizquierda",
         "Progresismo"
       ],
-      "seats_congress": 1,
+      "seats_congress": 0,
       "website": "https://www.geroabai.eus",
       "description": "Coalición navarra de centroizquierda que aúna al nacionalismo vasco en Navarra con el progresismo social. Defiende los lazos culturales y lingüísticos entre Navarra y el País Vasco, así como políticas sociales avanzadas y el pleno autogobierno navarro.",
       "programa": {
@@ -2147,7 +2138,7 @@
         "Pluriculturalismo",
         "Centroderecha"
       ],
-      "seats_congress": 1,
+      "seats_congress": 0,
       "website": "#",
       "description": "Partido regionalista de Melilla que representa a la comunidad de cultura y tradición bereber e islámica de la ciudad autónoma. Defiende los derechos de los melillenses de origen marroquí, la convivencia intercultural y los intereses específicos de Melilla frente a las instituciones nacionales.",
       "programa": {
@@ -6508,7 +6499,7 @@
         "Progresismo verde",
         "Feminismo"
       ],
-      "seats_congress": 2,
+      "seats_congress": 0,
       "website": "https://masmadrid.org/",
       "description": "Escisión pragmática de Podemos. Son claramente de izquierdas, pero menos ortodoxos y estatistas que Izquierda Unida. Combinan la protección social con un fuerte énfasis en el desarrollo y la libertad individual.",
       "programa": {
@@ -6538,7 +6529,7 @@
         "Ecosocialismo",
         "Progresismo"
       ],
-      "seats_congress": 1,
+      "seats_congress": 0,
       "website": "https://chunta.org/",
       "description": "Partido histórico del aragonesismo de izquierdas. Equilibran la defensa de su comunidad territorial con un marcado progresismo social y ecologista que huye del centralismo comunista clásico.",
       "programa": {
@@ -6568,7 +6559,7 @@
         "Socialismo democrático",
         "Mallorquinismo"
       ],
-      "seats_congress": 1,
+      "seats_congress": 0,
       "website": "https://mespermallorca.cat/",
       "description": "Coalición mallorquina de izquierda ecosoberanista. Son de izquierdas en lo económico, pero su fuerte enfoque en el ecologismo, el pacifismo y los derechos civiles los asienta en un punto medio vertical muy equilibrado.",
       "programa": {
@@ -7049,7 +7040,7 @@
       "founded": 1965,
       "color": "#D32F2F",
       "color_secondary": "#EF9A9A",
-      "logo_url": "https://instituciones.sld.cu/fcmcg/files/2022/02/Logo_del_Partido_Comunista_de_Cuba.svg_.png",
+      "logo_url": "https://static.wikia.nocookie.net/comunismo/images/b/b0/Logo_PCCuba.png/revision/latest?cb=20170909121622&path-prefix=es",
       "position": {
         "x": -0.90,
         "y": 0.95
@@ -7377,69 +7368,68 @@
       "es_falso": true
     },
     {
-  "id": "nsm_usa",
-  "name": "Movimiento Nacional Socialista",
-  "acronym": "NSM",
-  "founded": 1974,
-  "color": "#000000",
-  "color_secondary": "#CC0000",
-  "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Blason_du_National_Socialist_Movement_usa.svg/1280px-Blason_du_National_Socialist_Movement_usa.svg.png",
-  "position": {
-    "x": 0.60,
-    "y": 0.95
-  },
-  "leader": "Burt Colucci",
-  "leader_img": "",
-  "ideology": [
-    "Neonazismo",
-    "Supremacismo blanco",
-    "Fascismo",
-    "Antisemitismo"
-  ],
-  "seats_congress": 0,
-  "website": "",
-  "description": "Organización neonazi y supremacista blanca que opera en los Estados Unidos. Aboga por la creación de un etnoestado blanco, promueve el antisemitismo y el racismo extremo, y basa su estética, retórica y estructura organizativa en el Partido Nazi alemán histórico.",
-  "programa": {
-    "economia": "Nacionalismo económico, proteccionismo, rechazo al capitalismo globalizado y políticas laborales diseñadas para favorecer exclusivamente a ciudadanos blancos de ascendencia europea.",
-    "social": "Creación de un etnoestado blanco, deportación de ciudadanos no blancos e inmigrantes, supresión total de los derechos LGTBI+ y promoción de la eugenesia y el separatismo racial.",
-    "territorial": "Instauración de un Estado autoritario unipartidista, supresión de la democracia liberal y control estricto de las fronteras físicas e ideológicas.",
-    "exterior": "Aislacionismo radical, fin de toda ayuda exterior (con especial énfasis en retirar cualquier apoyo a Israel) y salida inmediata de todas las organizaciones y tratados internacionales.",
-    "medioambiente": "Ideología de 'sangre y suelo' (Blut und Boden), que vincula la conservación de la naturaleza y las tierras nacionales exclusivamente con la preservación de la pureza racial."
-  },
-  "region": "usa"
+      "id": "nsm_usa",
+      "name": "Movimiento Nacional Socialista",
+      "acronym": "NSM",
+      "founded": 1974,
+      "color": "#000000",
+      "color_secondary": "#CC0000",
+      "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Blason_du_National_Socialist_Movement_usa.svg/1280px-Blason_du_National_Socialist_Movement_usa.svg.png",
+      "position": {
+        "x": 0.60,
+        "y": 0.95
+      },
+      "leader": "Burt Colucci",
+      "leader_img": "",
+      "ideology": [
+        "Neonazismo",
+        "Supremacismo blanco",
+        "Fascismo",
+        "Antisemitismo"
+      ],
+      "seats_congress": 0,
+      "website": "",
+      "description": "Organización neonazi y supremacista blanca que opera en los Estados Unidos. Aboga por la creación de un etnoestado blanco, promueve el antisemitismo y el racismo extremo, y basa su estética, retórica y estructura organizativa en el Partido Nazi alemán histórico.",
+      "programa": {
+        "economia": "Nacionalismo económico, proteccionismo, rechazo al capitalismo globalizado y políticas laborales diseñadas para favorecer exclusivamente a ciudadanos blancos de ascendencia europea.",
+        "social": "Creación de un etnoestado blanco, deportación de ciudadanos no blancos e inmigrantes, supresión total de los derechos LGTBI+ y promoción de la eugenesia y el separatismo racial.",
+        "territorial": "Instauración de un Estado autoritario unipartidista, supresión de la democracia liberal y control estricto de las fronteras físicas e ideológicas.",
+        "exterior": "Aislacionismo radical, fin de toda ayuda exterior (con especial énfasis en retirar cualquier apoyo a Israel) y salida inmediata de todas las organizaciones y tratados internacionales.",
+        "medioambiente": "Ideología de 'sangre y suelo' (Blut und Boden), que vincula la conservación de la naturaleza y las tierras nacionales exclusivamente con la preservación de la pureza racial."
+      },
+      "region": "usa"
     },
     {
-  "id": "cedade_esp",
-  "name": "Círculo Español de Amigos de Europa",
-  "acronym": "CEDADE",
-  "founded": 1966,
-  "color": "#000000",
-  "color_secondary": "#FF0000",
-  "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Flag_of_the_Spanish_Circle_of_Friends_of_Europe.svg/960px-Flag_of_the_Spanish_Circle_of_Friends_of_Europe.svg.png",
-  "position": {
-    "x": 0.70,
-    "y": 0.95
-  },
-  "leader": "Pedro Varela",
-  "leader_img": "",
-  "ideology": [
-    "Neonazismo",
-    "Fascismo",
-    "Paneuropeísmo",
-    "Antisemitismo"
-  ],
-  "seats_congress": 0,
-  "website": "",
-  "description": "Grupo de ideología nacionalsocialista fundado en Barcelona en 1966 y disuelto en 1993. Constituyó una red internacional de difusión de propaganda neonazi y negacionista. Mantuvo fuertes vínculos con figuras históricas del fascismo europeo como Léon Degrelle y excombatientes de la División Azul.",
-  "programa": {
-    "economia": "Corporativismo fascista y anticapitalismo de corte nacionalsocialista, rechazando tanto la economía de libre mercado como el marxismo, a favor de un sindicalismo nacional.",
-    "social": "Defensa de la pureza racial, antisemitismo extremo, promoción activa del negacionismo del Holocausto y supresión de las minorías y los derechos LGTBI+.",
-    "territorial": "Abolición de la democracia liberal parlamentaria. Promoción de un paneuropeísmo basado en criterios raciales (una 'Europa de las etnias' o 'Europa blanca') por encima de los Estados-nación tradicionales.",
-    "exterior": "Antiamericanismo y antisovietismo. Creación de lazos internacionales para tejer una red fascista europea y global (colaborando con grupos como Jeune Europe).",
-    "medioambiente": "Ecologismo profundamente ligado a la ideología de 'sangre y suelo' (Blut und Boden) y al misticismo esotérico nazi, donde la conservación del territorio es inseparable de la raza."
-  },
-  "region": "esp"
+      "id": "cedade_esp",
+      "name": "Círculo Español de Amigos de Europa",
+      "acronym": "CEDADE",
+      "founded": 1966,
+      "color": "#000000",
+      "color_secondary": "#FF0000",
+      "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Flag_of_the_Spanish_Circle_of_Friends_of_Europe.svg/960px-Flag_of_the_Spanish_Circle_of_Friends_of_Europe.svg.png",
+      "position": {
+        "x": 0.70,
+        "y": 0.95
+      },
+      "leader": "Pedro Varela",
+      "leader_img": "",
+      "ideology": [
+        "Neonazismo",
+        "Fascismo",
+        "Paneuropeísmo",
+        "Antisemitismo"
+      ],
+      "seats_congress": 0,
+      "website": "",
+      "description": "Grupo de ideología nacionalsocialista fundado en Barcelona en 1966 y disuelto en 1993. Constituyó una red internacional de difusión de propaganda neonazi y negacionista. Mantuvo fuertes vínculos con figuras históricas del fascismo europeo como Léon Degrelle y excombatientes de la División Azul.",
+      "programa": {
+        "economia": "Corporativismo fascista y anticapitalismo de corte nacionalsocialista, rechazando tanto la economía de libre mercado como el marxismo, a favor de un sindicalismo nacional.",
+        "social": "Defensa de la pureza racial, antisemitismo extremo, promoción activa del negacionismo del Holocausto y supresión de las minorías y los derechos LGTBI+.",
+        "territorial": "Abolición de la democracia liberal parlamentaria. Promoción de un paneuropeísmo basado en criterios raciales (una 'Europa de las etnias' o 'Europa blanca') por encima de los Estados-nación tradicionales.",
+        "exterior": "Antiamericanismo y antisovietismo. Creación de lazos internacionales para tejer una red fascista europea y global (colaborando con grupos como Jeune Europe).",
+        "medioambiente": "Ecologismo profundamente ligado a la ideología de 'sangre y suelo' (Blut und Boden) y al misticismo esotérico nazi, donde la conservación del territorio es inseparable de la raza."
+      },
+      "region": "esp"
     }
-    
   ]
 }

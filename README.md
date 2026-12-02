@@ -31,7 +31,7 @@ Esto da lugar a cuatro cuadrantes:
  
 ## 🌍 Regiones disponibles
  
-España · Galicia · Unión Europea · EE.UU. · Argentina · Francia · Alemania · Reino Unido · Italia · Chile · Perú
+España · Galicia · Unión Europea · EE.UU. · Argentina · Francia · Alemania · Reino Unido · Italia · Chile · Perú · Cuba
  
 ---
  
@@ -48,8 +48,16 @@ España · Galicia · Unión Europea · EE.UU. · Argentina · Francia · Aleman
 ---
  
 ## 🛠️ Tecnología
- 
-HTML + CSS + JavaScript puro. Sin frameworks, sin dependencias de Node. Solo abre `index.html` en un navegador.
+
+HTML, CSS y JavaScript puro con ES Modules nativos. No usa frameworks ni requiere dependencias de Node.
+
+Como los módulos cargan `database.json` con `fetch`, sirve el proyecto desde HTTP en vez de abrir `index.html` directamente:
+
+```bash
+python -m http.server 8000
+```
+
+Después abre `http://localhost:8000`.
  
 ---
  
