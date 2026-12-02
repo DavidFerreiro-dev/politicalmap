@@ -16,7 +16,8 @@ export const seatsHistorySpain = {
     'Jun 2016',
     'Apr 2019',
     'Nov 2019',
-    'Jul 2023'
+    'Jul 2023',
+    'Nov 2026'
   ], fullYears: ['15 Jun 1977', '1 Mar 1979', '28 Oct 1982', '22 Jun 1986', '29 Oct 1989', '6 Jun 1993', '3 Mar 1996', '12 Mar 2000', '14 Mar 2004', '9 Mar 2008', '20 Nov 2011', '20 Dic 2015', '26 Jun 2016', '28 Abr 2019', '10 Nov 2019', '23 Jul 2023', '29 Nov 2026'],
   presidents: ['Adolfo Suárez', 'Adolfo Suárez', 'Felipe González', 'Felipe González', 'Felipe González', 'Felipe González', 'José M. Aznar', 'José M. Aznar', 'J.L. Rodríguez Zapatero', 'J.L. Rodríguez Zapatero', 'Mariano Rajoy', 'Mariano Rajoy', 'Mariano Rajoy', 'Pedro Sánchez', 'Pedro Sánchez', 'Pedro Sánchez', 'Alberto Núñez Feijóo'],
   presidentLogos: [
